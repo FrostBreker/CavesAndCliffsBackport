@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "cavesandcliffs:block/small_dripleaf_top"
+  }
+}

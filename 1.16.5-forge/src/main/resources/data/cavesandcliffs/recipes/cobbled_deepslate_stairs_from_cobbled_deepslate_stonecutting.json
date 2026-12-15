@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "cavesandcliffs:cobbled_deepslate"
+  },
+  "result": "cavesandcliffs:cobbled_deepslate_stairs",
+  "count": 1
+}

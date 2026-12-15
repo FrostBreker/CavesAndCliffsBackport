@@ -1,0 +1,13 @@
+[
+  {
+    "modid": "cavesandcliffs",
+    "name": "CavesAndCliffsBackport",
+    "description": "Backports Minecraft 1.17 & 1.18 Caves & Cliffs (Copper, Amethyst Geodes, Deepslate, Tuff, Lush & Dripstone Caves, Candles, Powder Snow, Axolotl, Glow Squid, Goat, Spyglass, Lightning Rod) to Minecraft 1.7.10.",
+    "version": "1.0.1-1.7.10",
+    "mcversion": "1.7.10",
+    "url": "https://github.com/FrostBreker/CavesAndCliffsBackport",
+    "authorList": ["FrostBreker"],
+    "logoFile": "logo.png",
+    "requiredMods": ["frostbackport"]
+  }
+]

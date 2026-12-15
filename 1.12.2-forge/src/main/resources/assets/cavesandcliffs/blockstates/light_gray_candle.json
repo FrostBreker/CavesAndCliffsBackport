@@ -1,0 +1,40 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "model": "cavesandcliffs:template_candle",
+    "textures": {
+      "all": "cavesandcliffs:block/light_gray_candle",
+      "particle": "cavesandcliffs:block/light_gray_candle"
+    }
+  },
+  "variants": {
+    "candles": {
+      "1": {
+        "model": "cavesandcliffs:template_candle"
+      },
+      "2": {
+        "model": "cavesandcliffs:template_two_candles"
+      },
+      "3": {
+        "model": "cavesandcliffs:template_three_candles"
+      },
+      "4": {
+        "model": "cavesandcliffs:template_four_candles"
+      }
+    },
+    "lit": {
+      "true": {
+        "textures": {
+          "all": "cavesandcliffs:block/light_gray_candle_lit",
+          "particle": "cavesandcliffs:block/light_gray_candle_lit"
+        }
+      },
+      "false": {}
+    },
+    "inventory": [
+      {
+        "model": "cavesandcliffs:template_candle"
+      }
+    ]
+  }
+}

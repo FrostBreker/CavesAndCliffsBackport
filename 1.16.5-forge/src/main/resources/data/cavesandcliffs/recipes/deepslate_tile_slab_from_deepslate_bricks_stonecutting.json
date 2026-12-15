@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "cavesandcliffs:deepslate_bricks"
+  },
+  "result": "cavesandcliffs:deepslate_tile_slab",
+  "count": 2
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "cavesandcliffs:block/pointed_dripstone",
+  "textures": {
+    "cross": "cavesandcliffs:block/pointed_dripstone_up_base"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "cavesandcliffs:waxed_exposed_copper"
+  },
+  "result": "cavesandcliffs:waxed_exposed_cut_copper",
+  "count": 4
+}

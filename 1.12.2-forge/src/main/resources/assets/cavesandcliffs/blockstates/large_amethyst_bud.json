@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "cavesandcliffs:large_amethyst_bud"
+    },
+    "facing=down": {
+      "model": "cavesandcliffs:large_amethyst_bud",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "cavesandcliffs:large_amethyst_bud",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "cavesandcliffs:large_amethyst_bud",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "cavesandcliffs:large_amethyst_bud",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "cavesandcliffs:large_amethyst_bud",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "waxed_exposed_cut_copper",
+  "ingredients": [
+    {
+      "item": "cavesandcliffs:exposed_cut_copper"
+    },
+    {
+      "item": "minecraft:honeycomb"
+    }
+  ],
+  "result": {
+    "item": "cavesandcliffs:waxed_exposed_cut_copper"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "cavesandcliffs:block/polished_deepslate_slab"
+    },
+    "type=top": {
+      "model": "cavesandcliffs:block/polished_deepslate_slab_top"
+    },
+    "type=double": {
+      "model": "cavesandcliffs:block/polished_deepslate"
+    }
+  }
+}

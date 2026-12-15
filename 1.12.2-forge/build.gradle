@@ -1,0 +1,60 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'maven-publish'
+    id 'net.minecraftforge.gradle' version '5.1.+'
+}
+
+version = '1.0.1-1.12.2'
+group = 'fr.frostbreker.cavesandcliffs'
+archivesBaseName = 'cavesandcliffs'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+
+minecraft {
+    mappings channel: 'stable', version: '39-1.12'
+}
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2860'
+    implementation fg.deobf('fr.frostbreker.frostbackport:frostbackport-1.12.2-forge:1.0.1-1.12.2')
+}
+
+configurations.configureEach {
+    exclude group: 'net.minecraftforge', module: 'mergetool'
+}
+
+processResources {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    from('../common-resources') {
+        include 'logo.png'
+        include 'assets/cavesandcliffs/textures/**'
+        include 'assets/cavesandcliffs/sounds/**'
+        include 'assets/cavesandcliffs/sounds.json'
+    }
+}
+
+jar {
+    manifest {
+        attributes([
+                'Specification-Title'     : 'cavesandcliffs',
+                'Specification-Vendor'    : 'FrostBreker',
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : project.version,
+                'Implementation-Vendor'   : 'FrostBreker',
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+}
+
+jar.finalizedBy('reobfJar')
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

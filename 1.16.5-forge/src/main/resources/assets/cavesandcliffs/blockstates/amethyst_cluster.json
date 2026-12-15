@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "cavesandcliffs:block/amethyst_cluster"
+    },
+    "facing=down": {
+      "model": "cavesandcliffs:block/amethyst_cluster",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "cavesandcliffs:block/amethyst_cluster",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "cavesandcliffs:block/amethyst_cluster",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "cavesandcliffs:block/amethyst_cluster",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "cavesandcliffs:block/amethyst_cluster",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

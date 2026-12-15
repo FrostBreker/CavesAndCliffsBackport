@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "cavesandcliffs:block/pointed_dripstone_down_tip"
+  }
+}

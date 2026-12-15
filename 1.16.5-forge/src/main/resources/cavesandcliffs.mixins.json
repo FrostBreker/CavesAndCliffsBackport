@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "fr.frostbreker.cavesandcliffs.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "refmap": "cavesandcliffs.refmap.json",
+  "mixins": [
+    "ServerWorldMixin",
+    "ContainerMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

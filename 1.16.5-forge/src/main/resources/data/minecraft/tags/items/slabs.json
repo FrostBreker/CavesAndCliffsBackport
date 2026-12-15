@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "cavesandcliffs:cobbled_deepslate_slab",
+    "cavesandcliffs:cut_copper_slab",
+    "cavesandcliffs:deepslate_brick_slab",
+    "cavesandcliffs:deepslate_tile_slab",
+    "cavesandcliffs:exposed_cut_copper_slab",
+    "cavesandcliffs:oxidized_cut_copper_slab",
+    "cavesandcliffs:polished_deepslate_slab",
+    "cavesandcliffs:waxed_cut_copper_slab",
+    "cavesandcliffs:waxed_exposed_cut_copper_slab",
+    "cavesandcliffs:waxed_oxidized_cut_copper_slab",
+    "cavesandcliffs:waxed_weathered_cut_copper_slab",
+    "cavesandcliffs:weathered_cut_copper_slab"
+  ]
+}

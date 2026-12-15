@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "cavesandcliffs:block/deepslate_top",
+    "side": "cavesandcliffs:block/deepslate"
+  }
+}

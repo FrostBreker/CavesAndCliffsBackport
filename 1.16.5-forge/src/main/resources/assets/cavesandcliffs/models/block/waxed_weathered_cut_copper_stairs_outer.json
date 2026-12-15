@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "cavesandcliffs:block/weathered_cut_copper",
+    "top": "cavesandcliffs:block/weathered_cut_copper",
+    "side": "cavesandcliffs:block/weathered_cut_copper"
+  }
+}

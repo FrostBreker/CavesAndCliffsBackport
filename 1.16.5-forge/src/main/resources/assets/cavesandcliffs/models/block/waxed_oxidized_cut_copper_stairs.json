@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "cavesandcliffs:block/oxidized_cut_copper",
+    "top": "cavesandcliffs:block/oxidized_cut_copper",
+    "side": "cavesandcliffs:block/oxidized_cut_copper"
+  }
+}

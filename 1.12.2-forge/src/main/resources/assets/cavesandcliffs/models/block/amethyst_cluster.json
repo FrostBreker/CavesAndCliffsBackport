@@ -1,0 +1,6 @@
+{
+  "parent": "block/cross",
+  "textures": {
+    "cross": "cavesandcliffs:block/amethyst_cluster"
+  }
+}

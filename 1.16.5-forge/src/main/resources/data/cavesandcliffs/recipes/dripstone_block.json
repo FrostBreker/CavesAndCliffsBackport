@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "pointed_dripstone",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "cavesandcliffs:pointed_dripstone"
+    }
+  },
+  "result": {
+    "item": "cavesandcliffs:dripstone_block"
+  }
+}

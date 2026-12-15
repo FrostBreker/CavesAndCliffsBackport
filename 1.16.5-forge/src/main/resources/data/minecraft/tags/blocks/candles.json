@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "cavesandcliffs:candle",
+    "cavesandcliffs:white_candle",
+    "cavesandcliffs:orange_candle",
+    "cavesandcliffs:magenta_candle",
+    "cavesandcliffs:light_blue_candle",
+    "cavesandcliffs:yellow_candle",
+    "cavesandcliffs:lime_candle",
+    "cavesandcliffs:pink_candle",
+    "cavesandcliffs:gray_candle",
+    "cavesandcliffs:light_gray_candle",
+    "cavesandcliffs:cyan_candle",
+    "cavesandcliffs:purple_candle",
+    "cavesandcliffs:blue_candle",
+    "cavesandcliffs:brown_candle",
+    "cavesandcliffs:green_candle",
+    "cavesandcliffs:red_candle",
+    "cavesandcliffs:black_candle"
+  ]
+}

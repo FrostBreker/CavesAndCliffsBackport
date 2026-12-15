@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "cavesandcliffs:cobbled_deepslate_wall",
+    "cavesandcliffs:deepslate_brick_wall",
+    "cavesandcliffs:deepslate_tile_wall",
+    "cavesandcliffs:polished_deepslate_wall"
+  ]
+}

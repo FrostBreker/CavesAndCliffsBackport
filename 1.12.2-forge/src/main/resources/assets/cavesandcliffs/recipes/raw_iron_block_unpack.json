@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "cavesandcliffs:raw_iron_block"
+    }
+  ],
+  "result": {
+    "item": "cavesandcliffs:raw_iron",
+    "count": 9
+  }
+}

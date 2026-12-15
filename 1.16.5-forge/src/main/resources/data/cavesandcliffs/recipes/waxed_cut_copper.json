@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "waxed_cut_copper",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "cavesandcliffs:waxed_copper_block"
+    }
+  },
+  "result": {
+    "item": "cavesandcliffs:waxed_cut_copper",
+    "count": 4
+  }
+}

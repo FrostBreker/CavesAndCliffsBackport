@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "description": "CavesAndCliffsBackport resources",
+    "pack_format": ${pack_format}
+  }
+}

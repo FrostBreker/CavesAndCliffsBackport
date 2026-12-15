@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "cavesandcliffs:block/waxed_cut_copper_slab"
+    },
+    "type=top": {
+      "model": "cavesandcliffs:block/waxed_cut_copper_slab_top"
+    },
+    "type=double": {
+      "model": "cavesandcliffs:block/cut_copper"
+    }
+  }
+}

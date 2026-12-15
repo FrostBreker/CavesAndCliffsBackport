@@ -1,0 +1,22 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "model": "minecraft:cross",
+    "textures": {
+      "cross": "cavesandcliffs:block/cave_vines"
+    }
+  },
+  "variants": {
+    "inventory": [
+      {}
+    ],
+    "berries": {
+      "true": {
+        "textures": {
+          "cross": "cavesandcliffs:block/cave_vines_lit"
+        }
+      },
+      "false": {}
+    }
+  }
+}

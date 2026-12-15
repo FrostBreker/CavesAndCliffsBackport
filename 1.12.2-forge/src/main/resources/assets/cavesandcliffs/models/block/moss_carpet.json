@@ -1,0 +1,6 @@
+{
+  "parent": "block/carpet",
+  "textures": {
+    "wool": "cavesandcliffs:block/moss_block"
+  }
+}

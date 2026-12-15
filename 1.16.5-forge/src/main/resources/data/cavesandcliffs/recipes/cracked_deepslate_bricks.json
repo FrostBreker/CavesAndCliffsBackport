@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "cavesandcliffs:deepslate_bricks"
+  },
+  "result": "cavesandcliffs:cracked_deepslate_bricks",
+  "experience": 0.1,
+  "cookingtime": 200
+}

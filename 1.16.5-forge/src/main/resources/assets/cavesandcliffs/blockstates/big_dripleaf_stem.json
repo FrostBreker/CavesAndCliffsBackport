@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "cavesandcliffs:block/big_dripleaf_stem",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "cavesandcliffs:block/big_dripleaf_stem"
+    },
+    "facing=south": {
+      "model": "cavesandcliffs:block/big_dripleaf_stem",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cavesandcliffs:block/big_dripleaf_stem",
+      "y": 270
+    }
+  }
+}

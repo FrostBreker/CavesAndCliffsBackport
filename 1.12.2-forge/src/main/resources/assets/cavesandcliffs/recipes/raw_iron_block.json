@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "cavesandcliffs:raw_iron"
+    }
+  },
+  "result": {
+    "item": "cavesandcliffs:raw_iron_block"
+  }
+}
