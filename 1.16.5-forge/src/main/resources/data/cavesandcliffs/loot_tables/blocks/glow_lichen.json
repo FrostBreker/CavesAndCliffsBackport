@@ -54,6 +54,35 @@
           "condition": "minecraft:block_state_property",
           "block": "cavesandcliffs:glow_lichen",
           "properties": {
+            "down": "true"
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cavesandcliffs:glow_lichen",
+          "functions": [
+            {
+              "function": "minecraft:explosion_decay"
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:match_tool",
+          "predicate": {
+            "item": "minecraft:shears"
+          }
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "cavesandcliffs:glow_lichen",
+          "properties": {
             "north": "true"
           }
         }

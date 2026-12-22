@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "cavesandcliffs:deepslate_bricks"
+    }
+  },
+  "result": {
+    "item": "cavesandcliffs:deepslate_brick_stairs",
+    "count": 4
+  }
+}

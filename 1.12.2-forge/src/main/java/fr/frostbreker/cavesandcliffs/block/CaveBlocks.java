@@ -7,6 +7,7 @@ import net.minecraft.block.BlockGlass;
 import net.minecraft.block.BlockLeaves;
 import net.minecraft.block.BlockPlanks;
 import net.minecraft.block.BlockStairs;
+import net.minecraft.block.IGrowable;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.IProperty;
@@ -481,6 +482,114 @@ public final class CaveBlocks {
     }
 
     /** Cave vines: light 14 only with glow berries; berries grow (11 % per random tick) and are picked by hand. */
+    /** Azalea: bone meal grows an azalea tree (vanilla: 45 % chance, with room for a sapling to grow). */
+    public static class Azalea extends Plant implements IGrowable {
+        public Azalea() { super(0.0F, Support.FLOOR); }
+
+        @Override public boolean canGrow(World world, BlockPos pos, IBlockState state, boolean isClient) { return world.isAirBlock(pos.up()); }
+        @Override public boolean canUseBonemeal(World world, Random rand, BlockPos pos, IBlockState state) { return rand.nextFloat() < 0.45F; }
+
+        @Override
+        public void grow(World world, Random rand, BlockPos pos, IBlockState state) {
+            int height = 4 + rand.nextInt(2);
+            for (int y = 1; y <= height + 1; y++) {
+                if (!isReplaceable(world, pos.up(y))) return;
+            }
+            Material ground = world.getBlockState(pos.down()).getMaterial();
+            if (ground == Material.GROUND || ground == Material.GRASS) {
+                world.setBlockState(pos.down(), ModBlocks.ROOTED_DIRT.getDefaultState());
+            }
+            for (int y = 0; y < height; y++) {
+                world.setBlockState(pos.up(y), Blocks.LOG.getDefaultState());
+            }
+            for (int dy = height - 1; dy <= height + 1; dy++) {
+                int radius = dy == height + 1 ? 1 : 2;
+                for (int dx = -radius; dx <= radius; dx++) {
+                    for (int dz = -radius; dz <= radius; dz++) {
+                        if (radius == 2 && Math.abs(dx) == 2 && Math.abs(dz) == 2 && rand.nextBoolean()) continue;
+                        BlockPos p = pos.add(dx, dy, dz);
+                        if (!world.isAirBlock(p)) continue;
+                        Block leaves = rand.nextInt(4) == 0 ? ModBlocks.FLOWERING_AZALEA_LEAVES : ModBlocks.AZALEA_LEAVES;
+                        world.setBlockState(p, leaves.getDefaultState().withProperty(BlockLeaves.CHECK_DECAY, false));
+                    }
+                }
+            }
+        }
+
+        private static boolean isReplaceable(World world, BlockPos pos) {
+            return world.isAirBlock(pos) || world.getBlockState(pos).getMaterial() == Material.LEAVES;
+        }
+    }
+
+    /** Lightning rod: gives a redstone signal for 8 ticks when lightning strikes it. */
+    public static class LightningRod extends Block {
+        public static final PropertyBool POWERED = PropertyBool.create("powered");
+        private static final AxisAlignedBB AABB = new AxisAlignedBB(0.375, 0, 0.375, 0.625, 1, 0.625);
+        private static final int ACTIVATION_TICKS = 8;
+        private static final int ATTRACTION_RANGE = 128;
+
+        public LightningRod() {
+            super(Material.IRON);
+            this.setHardness(3.0F);
+            this.setResistance(6.0F);
+            this.setDefaultState(this.blockState.getBaseState().withProperty(POWERED, false));
+        }
+
+        @Override protected BlockStateContainer createBlockState() { return new BlockStateContainer(this, POWERED); }
+        @Override public IBlockState getStateFromMeta(int meta) { return getDefaultState().withProperty(POWERED, (meta & 1) == 1); }
+        @Override public int getMetaFromState(IBlockState state) { return state.getValue(POWERED) ? 1 : 0; }
+        @Override public boolean isOpaqueCube(IBlockState s) { return false; }
+        @Override public boolean isFullCube(IBlockState s) { return false; }
+        @Override public AxisAlignedBB getBoundingBox(IBlockState s, IBlockAccess w, BlockPos p) { return AABB; }
+
+        @Override public boolean canProvidePower(IBlockState state) { return true; }
+        @Override public int getWeakPower(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) { return state.getValue(POWERED) ? 15 : 0; }
+        /** The block below the rod gets a strong signal. */
+        @Override public int getStrongPower(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) { return side == EnumFacing.UP ? getWeakPower(state, world, pos, side) : 0; }
+
+        public void onLightningStrike(World world, BlockPos pos, IBlockState state) {
+            world.setBlockState(pos, state.withProperty(POWERED, true), 3);
+            world.notifyNeighborsOfStateChange(pos.down(), this, false);
+            world.scheduleUpdate(pos, this, ACTIVATION_TICKS);
+        }
+
+        @Override
+        public void updateTick(World world, BlockPos pos, IBlockState state, Random rand) {
+            if (!world.isRemote && state.getValue(POWERED)) {
+                world.setBlockState(pos, state.withProperty(POWERED, false), 3);
+                world.notifyNeighborsOfStateChange(pos.down(), this, false);
+            }
+        }
+
+        @Override
+        public void breakBlock(World world, BlockPos pos, IBlockState state) {
+            if (state.getValue(POWERED)) world.notifyNeighborsOfStateChange(pos.down(), this, false);
+            super.breakBlock(world, pos, state);
+        }
+
+        /** Closest rod that is the highest block of its column, in the loaded chunks around a strike. */
+        @Nullable
+        public static BlockPos findRod(World world, BlockPos strike) {
+            BlockPos best = null;
+            double bestDistance = (double) ATTRACTION_RANGE * ATTRACTION_RANGE;
+            for (int cx = (strike.getX() - ATTRACTION_RANGE) >> 4; cx <= (strike.getX() + ATTRACTION_RANGE) >> 4; cx++) {
+                for (int cz = (strike.getZ() - ATTRACTION_RANGE) >> 4; cz <= (strike.getZ() + ATTRACTION_RANGE) >> 4; cz++) {
+                    net.minecraft.world.chunk.Chunk chunk = world.getChunkProvider().getLoadedChunk(cx, cz);
+                    if (chunk == null) continue;
+                    for (int i = 0; i < 256; i++) {
+                        BlockPos top = chunk.getPrecipitationHeight(new BlockPos((cx << 4) + (i & 15), 0, (cz << 4) + (i >> 4))).down();
+                        double distance = top.distanceSq(strike);
+                        if (distance <= bestDistance && chunk.getBlockState(top).getBlock() instanceof LightningRod) {
+                            best = top;
+                            bestDistance = distance;
+                        }
+                    }
+                }
+            }
+            return best;
+        }
+    }
+
     public static class CaveVines extends Plant {
         public static final PropertyBool BERRIES = PropertyBool.create("berries");
 

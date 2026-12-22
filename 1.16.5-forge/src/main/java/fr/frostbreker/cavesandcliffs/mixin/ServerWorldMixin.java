@@ -1,5 +1,6 @@
 package fr.frostbreker.cavesandcliffs.mixin;
 
+import fr.frostbreker.cavesandcliffs.block.LightningRodBlock;
 import fr.frostbreker.cavesandcliffs.block.PowderSnowCauldronBlock;
 import fr.frostbreker.cavesandcliffs.init.ModBlocks;
 import net.minecraft.block.BlockState;
@@ -15,14 +16,24 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Vanilla 1.17 snowfall fills cauldrons with powder snow. 1.16.5 only calls
  * {@code handleRain} in rain biomes, so snowy chunks get the same 1/16 roll here
  * and a 10 % chance per hit (vanilla {@code shouldHandlePrecipitation} for snow).
+ * Natural lightning also goes to the closest lightning rod, as in vanilla 1.17.
  */
 @Mixin(ServerWorld.class)
 public abstract class ServerWorldMixin {
+    @Inject(method = "findLightingTargetAround", at = @At("HEAD"), cancellable = true)
+    private void cavesandcliffs$lightningRod(BlockPos pos, CallbackInfoReturnable<BlockPos> cir) {
+        BlockPos rod = LightningRodBlock.findRod((ServerWorld) (Object) this, pos);
+        if (rod != null) {
+            cir.setReturnValue(rod.above());
+        }
+    }
+
     @Inject(method = "tickChunk", at = @At("TAIL"))
     private void cavesandcliffs$snowIntoCauldrons(Chunk chunk, int randomTickSpeed, CallbackInfo ci) {
         ServerWorld world = (ServerWorld) (Object) this;

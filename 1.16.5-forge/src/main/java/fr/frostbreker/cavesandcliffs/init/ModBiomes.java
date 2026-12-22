@@ -17,20 +17,24 @@ import net.minecraftforge.registries.ForgeRegistries;
 public class ModBiomes {
     public static final DeferredRegister<Biome> BIOMES = DeferredRegister.create(ForgeRegistries.BIOMES, CavesAndCliffsMod.MOD_ID);
 
-    public static final RegistryObject<Biome> MEADOW = BIOMES.register("meadow", () -> makeMountainBiome(0.6F, 0.08F, 0.5F, 0.8F, false, 0x83BB6D, 0x0E4ECF));
-    public static final RegistryObject<Biome> GROVE = BIOMES.register("grove", () -> makeMountainBiome(0.8F, 0.15F, -0.2F, 0.8F, true, 0x80B497, 0x3F76E4));
-    public static final RegistryObject<Biome> SNOWY_SLOPES = BIOMES.register("snowy_slopes", () -> makeMountainBiome(1.2F, 0.35F, -0.3F, 0.9F, true, 0x80B497, 0x3F76E4));
-    public static final RegistryObject<Biome> JAGGED_PEAKS = BIOMES.register("jagged_peaks", () -> makeMountainBiome(1.6F, 0.65F, -0.7F, 0.9F, true, 0x80B497, 0x3F76E4));
-    public static final RegistryObject<Biome> STONY_PEAKS = BIOMES.register("stony_peaks", () -> makeMountainBiome(1.5F, 0.55F, 1.0F, 0.3F, false, 0x9ABE4B, 0x3F76E4));
+    public static final RegistryObject<Biome> MEADOW = BIOMES.register("meadow", () -> makeMountainBiome(0.6F, 0.08F, 0.5F, 0.8F, Cover.MEADOW, 0x83BB6D, 0x0E4ECF));
+    public static final RegistryObject<Biome> GROVE = BIOMES.register("grove", () -> makeMountainBiome(0.8F, 0.15F, -0.2F, 0.8F, Cover.GROVE, 0x80B497, 0x3F76E4));
+    public static final RegistryObject<Biome> SNOWY_SLOPES = BIOMES.register("snowy_slopes", () -> makeMountainBiome(1.2F, 0.35F, -0.3F, 0.9F, Cover.SNOW, 0x80B497, 0x3F76E4));
+    public static final RegistryObject<Biome> JAGGED_PEAKS = BIOMES.register("jagged_peaks", () -> makeMountainBiome(1.6F, 0.65F, -0.7F, 0.9F, Cover.SNOW, 0x80B497, 0x3F76E4));
+    public static final RegistryObject<Biome> STONY_PEAKS = BIOMES.register("stony_peaks", () -> makeMountainBiome(1.5F, 0.55F, 1.0F, 0.3F, Cover.STONE, 0x9ABE4B, 0x3F76E4));
 
-    private static Biome makeMountainBiome(float depth, float scale, float temp, float downfall, boolean snowy, int grassColor, int waterColor) {
+    private enum Cover { MEADOW, GROVE, SNOW, STONE }
+
+    private static Biome makeMountainBiome(float depth, float scale, float temp, float downfall, Cover cover, int grassColor, int waterColor) {
+        boolean snowy = cover == Cover.GROVE || cover == Cover.SNOW;
         MobSpawnInfo.Builder spawns = new MobSpawnInfo.Builder();
         DefaultBiomeFeatures.commonSpawns(spawns);
         spawns.addSpawn(EntityClassification.CREATURE, new MobSpawnInfo.Spawners(EntityType.SHEEP, 8, 2, 4));
         spawns.addSpawn(EntityClassification.CREATURE, new MobSpawnInfo.Spawners(EntityType.RABBIT, 6, 2, 3));
 
         BiomeGenerationSettings.Builder gen = new BiomeGenerationSettings.Builder()
-                .surfaceBuilder(snowy ? ConfiguredSurfaceBuilders.MOUNTAIN : ConfiguredSurfaceBuilders.GRASS);
+                .surfaceBuilder(cover == Cover.STONE ? ConfiguredSurfaceBuilders.STONE
+                        : cover == Cover.SNOW ? ConfiguredSurfaceBuilders.MOUNTAIN : ConfiguredSurfaceBuilders.GRASS);
         DefaultBiomeFeatures.addDefaultOverworldLandStructures(gen);
         DefaultBiomeFeatures.addDefaultCarvers(gen);
         DefaultBiomeFeatures.addDefaultLakes(gen);
@@ -38,10 +42,14 @@ public class ModBiomes {
         DefaultBiomeFeatures.addDefaultUndergroundVariety(gen);
         DefaultBiomeFeatures.addDefaultOres(gen);
         DefaultBiomeFeatures.addDefaultSoftDisks(gen);
-        if (!snowy) {
+        if (cover == Cover.GROVE) {
+            DefaultBiomeFeatures.addTaigaTrees(gen);
+        }
+        if (cover == Cover.MEADOW) {
             DefaultBiomeFeatures.addDefaultFlowers(gen);
             DefaultBiomeFeatures.addDefaultGrass(gen);
-        } else {
+        }
+        if (snowy) {
             DefaultBiomeFeatures.addSurfaceFreezing(gen);
         }
 

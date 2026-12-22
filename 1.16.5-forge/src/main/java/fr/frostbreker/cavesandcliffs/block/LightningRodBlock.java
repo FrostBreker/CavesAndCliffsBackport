@@ -12,9 +12,18 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.shapes.ISelectionContext;
 import net.minecraft.util.math.shapes.VoxelShape;
 import net.minecraft.world.IBlockReader;
+import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.gen.Heightmap;
+import net.minecraft.world.server.ServerWorld;
+
+import javax.annotation.Nullable;
+import java.util.Random;
 
 public class LightningRodBlock extends DirectionalBlock {
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+    private static final int ACTIVATION_TICKS = 8;
+    private static final int ATTRACTION_RANGE = 128;
     private static final VoxelShape Y_SHAPE = Block.box(6.0D, 0.0D, 6.0D, 10.0D, 16.0D, 10.0D);
     private static final VoxelShape Z_SHAPE = Block.box(6.0D, 6.0D, 0.0D, 10.0D, 10.0D, 16.0D);
     private static final VoxelShape X_SHAPE = Block.box(0.0D, 6.0D, 6.0D, 16.0D, 10.0D, 10.0D);
@@ -46,6 +55,72 @@ public class LightningRodBlock extends DirectionalBlock {
     @Override
     public int getSignal(BlockState state, IBlockReader world, BlockPos pos, Direction dir) {
         return state.getValue(POWERED) ? 15 : 0;
+    }
+
+    /** The block the rod is attached to gets a strong signal. */
+    @Override
+    public int getDirectSignal(BlockState state, IBlockReader world, BlockPos pos, Direction dir) {
+        return state.getValue(POWERED) && state.getValue(FACING) == dir ? 15 : 0;
+    }
+
+    /** Lightning powers the rod for 8 ticks. */
+    public void onLightningStrike(BlockState state, World world, BlockPos pos) {
+        world.setBlock(pos, state.setValue(POWERED, true), 3);
+        this.updateNeighbours(state, world, pos);
+        world.getBlockTicks().scheduleTick(pos, this, ACTIVATION_TICKS);
+    }
+
+    @Override
+    public void tick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
+        if (state.getValue(POWERED)) {
+            world.setBlock(pos, state.setValue(POWERED, false), 3);
+            this.updateNeighbours(state, world, pos);
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onRemove(BlockState state, World world, BlockPos pos, BlockState newState, boolean moving) {
+        if (!state.is(newState.getBlock())) {
+            if (state.getValue(POWERED)) {
+                this.updateNeighbours(state, world, pos);
+            }
+            super.onRemove(state, world, pos, newState, moving);
+        }
+    }
+
+    private void updateNeighbours(BlockState state, World world, BlockPos pos) {
+        world.updateNeighborsAt(pos.relative(state.getValue(FACING).getOpposite()), this);
+    }
+
+    /**
+     * Finds the closest rod that is the highest block of its column, in the loaded chunks around a strike.
+     * Vanilla 1.17 uses a point of interest for this. Lightning is rare enough for a scan of the heightmaps.
+     */
+    @Nullable
+    public static BlockPos findRod(ServerWorld world, BlockPos strike) {
+        BlockPos best = null;
+        double bestDistance = (double) ATTRACTION_RANGE * ATTRACTION_RANGE;
+        BlockPos.Mutable cursor = new BlockPos.Mutable();
+        for (int cx = (strike.getX() - ATTRACTION_RANGE) >> 4; cx <= (strike.getX() + ATTRACTION_RANGE) >> 4; cx++) {
+            for (int cz = (strike.getZ() - ATTRACTION_RANGE) >> 4; cz <= (strike.getZ() + ATTRACTION_RANGE) >> 4; cz++) {
+                Chunk chunk = world.getChunkSource().getChunkNow(cx, cz);
+                if (chunk == null) {
+                    continue;
+                }
+                for (int i = 0; i < 256; i++) {
+                    int x = (cx << 4) + (i & 15);
+                    int z = (cz << 4) + (i >> 4);
+                    cursor.set(x, chunk.getHeight(Heightmap.Type.WORLD_SURFACE, x, z), z);
+                    double distance = cursor.distSqr(strike);
+                    if (distance <= bestDistance && chunk.getBlockState(cursor).getBlock() instanceof LightningRodBlock) {
+                        best = cursor.immutable();
+                        bestDistance = distance;
+                    }
+                }
+            }
+        }
+        return best;
     }
 
     @Override

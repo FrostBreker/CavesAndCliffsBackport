@@ -1,7 +1,10 @@
 {
   "variants": {
-    "normal": {
+    "powered=false": {
       "model": "cavesandcliffs:lightning_rod"
+    },
+    "powered=true": {
+      "model": "cavesandcliffs:lightning_rod_on"
     }
   }
 }

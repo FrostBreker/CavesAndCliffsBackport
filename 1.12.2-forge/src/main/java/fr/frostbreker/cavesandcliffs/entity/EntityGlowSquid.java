@@ -2,6 +2,7 @@ package fr.frostbreker.cavesandcliffs.entity;
 
 import fr.frostbreker.cavesandcliffs.init.ModItems;
 import net.minecraft.entity.passive.EntitySquid;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -18,6 +19,12 @@ public class EntityGlowSquid extends EntitySquid {
                 && this.world.getLight(pos) == 0
                 && !this.world.canSeeSky(pos)
                 && this.world.getBlockState(pos).getMaterial() == net.minecraft.block.material.Material.WATER;
+    }
+
+    /** Without this, the loot table of the squid is used and {@link #dropFewItems} never runs. */
+    @Override
+    protected ResourceLocation getLootTable() {
+        return null;
     }
 
     @Override

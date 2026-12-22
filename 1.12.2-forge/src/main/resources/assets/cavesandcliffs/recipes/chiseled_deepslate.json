@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "cavesandcliffs:cobbled_deepslate_slab"
+    }
+  },
+  "result": {
+    "item": "cavesandcliffs:chiseled_deepslate",
+    "count": 1
+  }
+}

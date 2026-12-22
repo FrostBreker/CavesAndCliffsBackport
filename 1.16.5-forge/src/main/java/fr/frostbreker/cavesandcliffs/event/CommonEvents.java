@@ -2,6 +2,7 @@ package fr.frostbreker.cavesandcliffs.event;
 
 import fr.frostbreker.cavesandcliffs.block.CandleBlock;
 import fr.frostbreker.cavesandcliffs.block.CandleCakeBlock;
+import fr.frostbreker.cavesandcliffs.block.LightningRodBlock;
 import fr.frostbreker.cavesandcliffs.block.ModCauldronBlock;
 import fr.frostbreker.cavesandcliffs.init.ModBlocks;
 import fr.frostbreker.cavesandcliffs.init.ModItems;
@@ -11,6 +12,8 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CakeBlock;
 import net.minecraft.block.CauldronBlock;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.effect.LightningBoltEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
@@ -22,6 +25,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.BlockRayTraceResult;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.World;
+import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.player.FillBucketEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.Event;
@@ -62,6 +66,21 @@ public final class CommonEvents {
                 event.setCanceled(true);
                 event.setCancellationResult(ActionResultType.sidedSuccess(world.isClientSide));
             }
+        }
+    }
+
+    /** A lightning bolt powers the lightning rod it hits. */
+    @SubscribeEvent
+    public static void onLightning(EntityJoinWorldEvent event) {
+        World world = event.getWorld();
+        Entity bolt = event.getEntity();
+        if (world.isClientSide || !(bolt instanceof LightningBoltEntity)) {
+            return;
+        }
+        BlockPos pos = new BlockPos(bolt.getX(), bolt.getY() - 1.0E-6D, bolt.getZ());
+        BlockState state = world.getBlockState(pos);
+        if (state.getBlock() instanceof LightningRodBlock) {
+            ((LightningRodBlock) state.getBlock()).onLightningStrike(state, world, pos);
         }
     }
 

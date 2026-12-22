@@ -27,28 +27,28 @@
       "y": 270
     },
     "facing=up,powered=true": {
-      "model": "cavesandcliffs:block/lightning_rod"
+      "model": "cavesandcliffs:block/lightning_rod_on"
     },
     "facing=down,powered=true": {
-      "model": "cavesandcliffs:block/lightning_rod",
+      "model": "cavesandcliffs:block/lightning_rod_on",
       "x": 180
     },
     "facing=north,powered=true": {
-      "model": "cavesandcliffs:block/lightning_rod",
+      "model": "cavesandcliffs:block/lightning_rod_on",
       "x": 90
     },
     "facing=south,powered=true": {
-      "model": "cavesandcliffs:block/lightning_rod",
+      "model": "cavesandcliffs:block/lightning_rod_on",
       "x": 90,
       "y": 180
     },
     "facing=east,powered=true": {
-      "model": "cavesandcliffs:block/lightning_rod",
+      "model": "cavesandcliffs:block/lightning_rod_on",
       "x": 90,
       "y": 90
     },
     "facing=west,powered=true": {
-      "model": "cavesandcliffs:block/lightning_rod",
+      "model": "cavesandcliffs:block/lightning_rod_on",
       "x": 90,
       "y": 270
     }

@@ -120,11 +120,7 @@ public class ModBlocks {
         CaveBlocks.Copper.wax(WEATHERED_CUT_COPPER_SLAB, WAXED_WEATHERED_CUT_COPPER_SLAB);
         CaveBlocks.Copper.wax(OXIDIZED_CUT_COPPER_SLAB, WAXED_OXIDIZED_CUT_COPPER_SLAB);
 
-        LIGHTNING_ROD = reg("lightning_rod", new Block(Material.IRON) {
-            @Override public boolean isOpaqueCube(IBlockState s) { return false; }
-            @Override public boolean isFullCube(IBlockState s) { return false; }
-            @Override public AxisAlignedBB getBoundingBox(IBlockState s, IBlockAccess w, BlockPos p) { return new AxisAlignedBB(0.375, 0, 0.375, 0.625, 1, 0.625); }
-        }.setHardness(3.0F).setResistance(6.0F));
+        LIGHTNING_ROD = reg("lightning_rod", new CaveBlocks.LightningRod());
 
         AMETHYST_BLOCK = reg("amethyst_block", makeGlassStone(1.5F));
         BUDDING_AMETHYST = reg("budding_amethyst", new CaveBlocks.BuddingAmethyst());
@@ -181,8 +177,8 @@ public class ModBlocks {
             @Override public boolean isFullCube(IBlockState s) { return false; }
             @Override public AxisAlignedBB getBoundingBox(IBlockState s, IBlockAccess w, BlockPos p) { return new AxisAlignedBB(0, 0, 0, 1, 0.0625, 1); }
         }.setHardness(0.1F));
-        AZALEA = reg("azalea", new CaveBlocks.Plant(0.0F, CaveBlocks.Support.FLOOR));
-        FLOWERING_AZALEA = reg("flowering_azalea", new CaveBlocks.Plant(0.0F, CaveBlocks.Support.FLOOR));
+        AZALEA = reg("azalea", new CaveBlocks.Azalea());
+        FLOWERING_AZALEA = reg("flowering_azalea", new CaveBlocks.Azalea());
         AZALEA_LEAVES = reg("azalea_leaves", new CaveBlocks.AzaleaLeaves(() -> AZALEA));
         FLOWERING_AZALEA_LEAVES = reg("flowering_azalea_leaves", new CaveBlocks.AzaleaLeaves(() -> FLOWERING_AZALEA));
         ROOTED_DIRT = reg("rooted_dirt", new Block(Material.GROUND).setHardness(0.5F));

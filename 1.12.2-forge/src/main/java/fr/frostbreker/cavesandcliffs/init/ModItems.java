@@ -33,7 +33,20 @@ public class ModItems {
         COPPER_INGOT = reg("copper_ingot", new Item());
         AMETHYST_SHARD = reg("amethyst_shard", new Item());
         GLOW_INK_SAC = reg("glow_ink_sac", new Item());
-        GLOW_BERRIES = reg("glow_berries", new ItemFood(2, 0.1F, false));
+        GLOW_BERRIES = reg("glow_berries", new ItemFood(2, 0.1F, false) {
+            /** Berries plant a cave vine under a block. Anywhere else they are eaten. */
+            @Override public EnumActionResult onItemUse(EntityPlayer p, World w, BlockPos pos, EnumHand h, EnumFacing f, float x, float y, float z) {
+                BlockPos tp = w.getBlockState(pos).getBlock().isReplaceable(w, pos) ? pos : pos.offset(f);
+                ItemStack stack = p.getHeldItem(h);
+                if (!p.canPlayerEdit(tp, f, stack) || !w.mayPlace(ModBlocks.CAVE_VINES, tp, false, f, null)) return EnumActionResult.PASS;
+                if (!w.isRemote) {
+                    w.setBlockState(tp, ModBlocks.CAVE_VINES.getDefaultState());
+                    w.playSound(null, tp, SoundEvents.BLOCK_GRASS_PLACE, SoundCategory.BLOCKS, 1.0F, 0.8F);
+                    if (!p.capabilities.isCreativeMode) stack.shrink(1);
+                }
+                return EnumActionResult.SUCCESS;
+            }
+        });
 
         SPYGLASS = reg("spyglass", new Item() {
             @Override public int getMaxItemUseDuration(ItemStack s) { return 1200; }
