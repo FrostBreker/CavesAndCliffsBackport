@@ -34,9 +34,50 @@ public class ModItems {
         }.setMaxStackSize(1));
 
         GOAT_HORN = reg("goat_horn", new Item() {
-            @Override public ItemStack onItemRightClick(ItemStack s, World w, EntityPlayer p) {
-                w.playSoundAtEntity(p, CavesAndCliffsMod.MOD_ID + ":item.goat_horn.sound.0", 16.0F, 1.0F);
+            private final String[] INSTRUMENTS = new String[]{
+                    "ponder_goat_horn", "sing_goat_horn", "seek_goat_horn", "feel_goat_horn",
+                    "admire_goat_horn", "call_goat_horn", "yearn_goat_horn", "dream_goat_horn"
+            };
+
+            @Override
+            public ItemStack onItemRightClick(ItemStack s, World w, EntityPlayer p) {
+                int idx = 0;
+                if (s.hasTagCompound() && s.getTagCompound().hasKey("instrument")) {
+                    String inst = s.getTagCompound().getString("instrument");
+                    for (int i = 0; i < INSTRUMENTS.length; i++) {
+                        if (inst.endsWith(INSTRUMENTS[i])) {
+                            idx = i;
+                            break;
+                        }
+                    }
+                }
+                String sound = cpw.mods.fml.common.Loader.isModLoaded("wildupdate")
+                        ? "wildupdate:item.goat_horn.sound." + idx
+                        : CavesAndCliffsMod.MOD_ID + ":item.goat_horn.sound.0";
+                w.playSoundAtEntity(p, sound, 16.0F, 1.0F);
                 return s;
+            }
+
+            @Override
+            @SuppressWarnings({"unchecked", "rawtypes"})
+            public void getSubItems(Item item, net.minecraft.creativetab.CreativeTabs tab, java.util.List list) {
+                for (String inst : INSTRUMENTS) {
+                    ItemStack st = new ItemStack(item);
+                    net.minecraft.nbt.NBTTagCompound tag = new net.minecraft.nbt.NBTTagCompound();
+                    tag.setString("instrument", "minecraft:" + inst);
+                    st.setTagCompound(tag);
+                    list.add(st);
+                }
+            }
+
+            @Override
+            @SuppressWarnings({"unchecked", "rawtypes"})
+            public void addInformation(ItemStack stack, EntityPlayer player, java.util.List tooltip, boolean adv) {
+                String inst = stack.hasTagCompound() && stack.getTagCompound().hasKey("instrument")
+                        ? stack.getTagCompound().getString("instrument")
+                        : "minecraft:ponder_goat_horn";
+                String name = inst.contains(":") ? inst.substring(inst.indexOf(':') + 1) : inst;
+                tooltip.add(net.minecraft.util.EnumChatFormatting.GRAY + net.minecraft.util.StatCollector.translateToLocal("instrument.minecraft." + name));
             }
         }.setMaxStackSize(1));
 

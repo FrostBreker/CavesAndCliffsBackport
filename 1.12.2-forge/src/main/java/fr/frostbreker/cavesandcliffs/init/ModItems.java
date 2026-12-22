@@ -46,10 +46,63 @@ public class ModItems {
         }.setMaxStackSize(1));
 
         GOAT_HORN = reg("goat_horn", new Item() {
-            @Override public ActionResult<ItemStack> onItemRightClick(World w, EntityPlayer p, EnumHand h) {
-                w.playSound(null, p.getPosition(), ModSounds.GOAT_HORN_CALL, SoundCategory.RECORDS, 16.0F, 1.0F);
+            private final String[] INSTRUMENTS = new String[]{
+                    "ponder_goat_horn", "sing_goat_horn", "seek_goat_horn", "feel_goat_horn",
+                    "admire_goat_horn", "call_goat_horn", "yearn_goat_horn", "dream_goat_horn"
+            };
+
+            @Override
+            public net.minecraft.item.EnumAction getItemUseAction(ItemStack s) {
+                return EnumAction.BOW;
+            }
+
+            @Override
+            public int getMaxItemUseDuration(ItemStack s) {
+                return 140;
+            }
+
+            @Override
+            public ActionResult<ItemStack> onItemRightClick(World w, EntityPlayer p, EnumHand h) {
+                ItemStack stack = p.getHeldItem(h);
+                int idx = 0;
+                if (stack.hasTagCompound() && stack.getTagCompound().hasKey("instrument")) {
+                    String inst = stack.getTagCompound().getString("instrument");
+                    for (int i = 0; i < INSTRUMENTS.length; i++) {
+                        if (inst.endsWith(INSTRUMENTS[i])) {
+                            idx = i;
+                            break;
+                        }
+                    }
+                }
+                net.minecraft.util.SoundEvent sound = net.minecraftforge.fml.common.registry.ForgeRegistries.SOUND_EVENTS.getValue(
+                        new net.minecraft.util.ResourceLocation("wildupdate", "item.goat_horn.sound." + idx));
+                w.playSound(null, p.getPosition(), sound != null ? sound : ModSounds.GOAT_HORN_CALL, SoundCategory.RECORDS, 16.0F, 1.0F);
+                p.setActiveHand(h);
                 p.getCooldownTracker().setCooldown(this, 140);
-                return new ActionResult<>(EnumActionResult.SUCCESS, p.getHeldItem(h));
+                return new ActionResult<>(EnumActionResult.SUCCESS, stack);
+            }
+
+            @Override
+            public void getSubItems(net.minecraft.creativetab.CreativeTabs tab, net.minecraft.util.NonNullList<ItemStack> items) {
+                if (this.isInCreativeTab(tab)) {
+                    for (String inst : INSTRUMENTS) {
+                        ItemStack s = new ItemStack(this);
+                        net.minecraft.nbt.NBTTagCompound tag = new net.minecraft.nbt.NBTTagCompound();
+                        tag.setString("instrument", "minecraft:" + inst);
+                        s.setTagCompound(tag);
+                        items.add(s);
+                    }
+                }
+            }
+
+            @Override
+            public void addInformation(ItemStack stack, @javax.annotation.Nullable World worldIn, java.util.List<String> tooltip, net.minecraft.client.util.ITooltipFlag flagIn) {
+                String inst = stack.hasTagCompound() && stack.getTagCompound().hasKey("instrument")
+                        ? stack.getTagCompound().getString("instrument")
+                        : "minecraft:ponder_goat_horn";
+                String name = inst.contains(":") ? inst.substring(inst.indexOf(':') + 1) : inst;
+                String key = "instrument.minecraft." + name;
+                tooltip.add(net.minecraft.util.text.TextFormatting.GRAY + net.minecraft.client.resources.I18n.format(key));
             }
         }.setMaxStackSize(1));
 
