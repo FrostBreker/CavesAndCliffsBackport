@@ -3,7 +3,7 @@
     "modid": "cavesandcliffs",
     "name": "CavesAndCliffsBackport",
     "description": "Backports Minecraft 1.17 & 1.18 Caves & Cliffs (Copper, Amethyst Geodes, Deepslate, Tuff, Lush & Dripstone Caves, Mountain Biomes, Candles, Powder Snow, Axolotl, Glow Squid, Goat, Spyglass, Lightning Rod) to older Minecraft Forge versions.",
-    "version": "1.0.1-1.12.2",
+    "version": "1.0.2-1.12.2",
     "mcversion": "1.12.2",
     "url": "https://github.com/FrostBreker/CavesAndCliffsBackport",
     "authorList": ["FrostBreker"],

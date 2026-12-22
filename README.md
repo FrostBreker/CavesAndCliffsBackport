@@ -11,7 +11,7 @@
 | Minecraft | Version | Forge | Java | Dependency |
 | :--- | :--- | :--- | :--- | :--- |
 | **1.16.5** | `1.0.1` | `36.2.39+` | 8 | `FrostBackportLib 1.0.1+` |
-| **1.12.2** | `1.0.1` | `14.23.5.2860` | 8 | `FrostBackportLib 1.0.1+` |
+| **1.12.2** | `1.0.2` | `14.23.5.2860` | 8 | `FrostBackportLib 1.0.1+` |
 | **1.7.10** | `1.0.1` | `10.13.4.1614` | 8 | `FrostBackportLib 1.0.1+` |
 
 ## 🛠️ Building from Source

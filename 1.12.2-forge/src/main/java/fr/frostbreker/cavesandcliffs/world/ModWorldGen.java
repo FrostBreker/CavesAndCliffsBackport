@@ -20,6 +20,9 @@ public class ModWorldGen implements IWorldGenerator {
         if (world.provider.getDimension() != 0) return;
         int cx = chunkX * 16;
         int cz = chunkZ * 16;
+        // Only the 2x2 chunk area starting at this chunk is loaded. Blocks are placed around its middle (+8 to +23):
+        // touching any other chunk would generate it in cascade, up to a StackOverflowError on new worlds.
+        // WorldGenMinable adds this +8 offset itself.
 
         // 1. Copper Ore (Y=4..96)
         WorldGenMinable copperGen = new WorldGenMinable(ModBlocks.COPPER_ORE.getDefaultState(), 10);
@@ -38,7 +41,7 @@ public class ModWorldGen implements IWorldGenerator {
             for (int z = 0; z < 16; z++) {
                 int maxY = 8 + rand.nextInt(8);
                 for (int y = 1; y <= maxY; y++) {
-                    BlockPos p = new BlockPos(cx + x, y, cz + z);
+                    BlockPos p = new BlockPos(cx + 8 + x, y, cz + 8 + z);
                     Block b = world.getBlockState(p).getBlock();
                     if (b == Blocks.STONE) world.setBlockState(p, ModBlocks.DEEPSLATE.getDefaultState(), 2);
                     else if (b == Blocks.COAL_ORE) world.setBlockState(p, ModBlocks.DEEPSLATE_COAL_ORE.getDefaultState(), 2);
@@ -55,17 +58,17 @@ public class ModWorldGen implements IWorldGenerator {
 
         // 4. Amethyst Geode (1 in 24 chunks)
         if (rand.nextInt(24) == 0) {
-            generateGeode(world, rand, new BlockPos(cx + 8, 14 + rand.nextInt(30), cz + 8));
+            generateGeode(world, rand, new BlockPos(cx + 16, 14 + rand.nextInt(30), cz + 16));
         }
 
         // 5. Lush Cave pocket (1 in 12 chunks)
         if (rand.nextInt(12) == 0) {
-            generateLushPocket(world, rand, new BlockPos(cx + 8, 20 + rand.nextInt(28), cz + 8));
+            generateLushPocket(world, rand, new BlockPos(cx + 16, 20 + rand.nextInt(28), cz + 16));
         }
 
         // 6. Dripstone Cave pocket (1 in 12 chunks)
         if (rand.nextInt(12) == 0) {
-            generateDripstonePocket(world, rand, new BlockPos(cx + 8, 16 + rand.nextInt(30), cz + 8));
+            generateDripstonePocket(world, rand, new BlockPos(cx + 16, 16 + rand.nextInt(30), cz + 16));
         }
     }
 
