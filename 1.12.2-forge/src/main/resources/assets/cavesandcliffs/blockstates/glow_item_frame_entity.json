@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "normal": {
+      "model": "cavesandcliffs:glow_item_frame"
+    },
+    "map": {
+      "model": "cavesandcliffs:glow_item_frame_map"
+    }
+  }
+}

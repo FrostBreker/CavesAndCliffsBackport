@@ -1,16 +1,16 @@
 {
   "variants": {
+    "axis=x": {
+      "model": "cavesandcliffs:deepslate",
+      "x": 90,
+      "y": 90
+    },
     "axis=y": {
       "model": "cavesandcliffs:deepslate"
     },
     "axis=z": {
       "model": "cavesandcliffs:deepslate",
       "x": 90
-    },
-    "axis=x": {
-      "model": "cavesandcliffs:deepslate",
-      "x": 90,
-      "y": 90
     }
   }
 }

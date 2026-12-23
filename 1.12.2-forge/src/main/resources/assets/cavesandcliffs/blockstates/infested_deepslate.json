@@ -1,0 +1,62 @@
+{
+  "variants": {
+    "axis=x": [
+      {
+        "model": "cavesandcliffs:deepslate",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "cavesandcliffs:deepslate_mirrored",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "cavesandcliffs:deepslate",
+        "y": 90,
+        "x": 90
+      },
+      {
+        "model": "cavesandcliffs:deepslate_mirrored",
+        "y": 90,
+        "x": 90
+      }
+    ],
+    "axis=y": [
+      {
+        "model": "cavesandcliffs:deepslate"
+      },
+      {
+        "model": "cavesandcliffs:deepslate_mirrored"
+      },
+      {
+        "model": "cavesandcliffs:deepslate",
+        "y": 180
+      },
+      {
+        "model": "cavesandcliffs:deepslate_mirrored",
+        "y": 180
+      }
+    ],
+    "axis=z": [
+      {
+        "model": "cavesandcliffs:deepslate",
+        "x": 90
+      },
+      {
+        "model": "cavesandcliffs:deepslate_mirrored",
+        "x": 90
+      },
+      {
+        "model": "cavesandcliffs:deepslate",
+        "y": 180,
+        "x": 90
+      },
+      {
+        "model": "cavesandcliffs:deepslate_mirrored",
+        "y": 180,
+        "x": 90
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "cavesandcliffs:adventure/spyglass_at_parrot",
+  "display": {
+    "icon": {
+      "item": "cavesandcliffs:spyglass"
+    },
+    "title": {
+      "translate": "advancements.cavesandcliffs.spyglass_at_ghast.title"
+    },
+    "description": {
+      "translate": "advancements.cavesandcliffs.spyglass_at_ghast.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

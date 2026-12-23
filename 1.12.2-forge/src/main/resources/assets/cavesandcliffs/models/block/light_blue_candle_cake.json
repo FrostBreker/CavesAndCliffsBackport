@@ -1,0 +1,10 @@
+{
+  "parent": "cavesandcliffs:block/template_cake_with_candle",
+  "textures": {
+    "candle": "cavesandcliffs:block/light_blue_candle",
+    "bottom": "blocks/cake_bottom",
+    "side": "blocks/cake_side",
+    "top": "blocks/cake_top",
+    "particle": "blocks/cake_side"
+  }
+}

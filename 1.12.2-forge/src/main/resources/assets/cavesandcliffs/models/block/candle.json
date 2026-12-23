@@ -1,7 +1,40 @@
 {
-  "parent": "cavesandcliffs:block/template_candle",
   "textures": {
-    "all": "cavesandcliffs:block/candle_lit",
-    "particle": "cavesandcliffs:block/candle_lit"
-  }
+    "all": "cavesandcliffs:block/candle",
+    "particle": "cavesandcliffs:block/candle"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        6,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all"
+        },
+        "south": {
+          "texture": "#all"
+        },
+        "east": {
+          "texture": "#all"
+        },
+        "west": {
+          "texture": "#all"
+        },
+        "up": {
+          "texture": "#all"
+        },
+        "down": {
+          "texture": "#all"
+        }
+      }
+    }
+  ]
 }

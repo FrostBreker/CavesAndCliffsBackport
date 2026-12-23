@@ -1,0 +1,7 @@
+{
+  "parent": "cavesandcliffs:block/template_potted_azalea_bush",
+  "textures": {
+    "top": "cavesandcliffs:block/potted_azalea_bush_top",
+    "side": "cavesandcliffs:block/potted_azalea_bush_side"
+  }
+}

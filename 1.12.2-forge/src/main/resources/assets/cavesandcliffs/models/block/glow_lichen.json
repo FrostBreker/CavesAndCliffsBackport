@@ -1,6 +1,41 @@
 {
-  "parent": "block/cross",
+  "ambientocclusion": false,
   "textures": {
-    "cross": "cavesandcliffs:block/glow_lichen"
-  }
+    "particle": "cavesandcliffs:block/glow_lichen",
+    "glow_lichen": "cavesandcliffs:block/glow_lichen"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0.1
+      ],
+      "to": [
+        16,
+        16,
+        0.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#glow_lichen"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#glow_lichen"
+        }
+      }
+    }
+  ]
 }

@@ -1,40 +1,28 @@
 {
-  "forge_marker": 1,
-  "defaults": {
-    "model": "cavesandcliffs:template_candle",
-    "textures": {
-      "all": "cavesandcliffs:block/candle",
-      "particle": "cavesandcliffs:block/candle"
-    }
-  },
   "variants": {
-    "candles": {
-      "1": {
-        "model": "cavesandcliffs:template_candle"
-      },
-      "2": {
-        "model": "cavesandcliffs:template_two_candles"
-      },
-      "3": {
-        "model": "cavesandcliffs:template_three_candles"
-      },
-      "4": {
-        "model": "cavesandcliffs:template_four_candles"
-      }
+    "candles=1,lit=false": {
+      "model": "cavesandcliffs:candle_1"
     },
-    "lit": {
-      "true": {
-        "textures": {
-          "all": "cavesandcliffs:block/candle_lit",
-          "particle": "cavesandcliffs:block/candle_lit"
-        }
-      },
-      "false": {}
+    "candles=1,lit=true": {
+      "model": "cavesandcliffs:candle_1_lit"
     },
-    "inventory": [
-      {
-        "model": "cavesandcliffs:template_candle"
-      }
-    ]
+    "candles=2,lit=false": {
+      "model": "cavesandcliffs:candle_2"
+    },
+    "candles=2,lit=true": {
+      "model": "cavesandcliffs:candle_2_lit"
+    },
+    "candles=3,lit=false": {
+      "model": "cavesandcliffs:candle_3"
+    },
+    "candles=3,lit=true": {
+      "model": "cavesandcliffs:candle_3_lit"
+    },
+    "candles=4,lit=false": {
+      "model": "cavesandcliffs:candle_4"
+    },
+    "candles=4,lit=true": {
+      "model": "cavesandcliffs:candle_4_lit"
+    }
   }
 }

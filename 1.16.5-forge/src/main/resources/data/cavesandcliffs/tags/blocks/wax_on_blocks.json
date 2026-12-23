@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "cavesandcliffs:copper_block",
+    "cavesandcliffs:exposed_copper",
+    "cavesandcliffs:weathered_copper",
+    "cavesandcliffs:oxidized_copper",
+    "cavesandcliffs:cut_copper",
+    "cavesandcliffs:exposed_cut_copper",
+    "cavesandcliffs:weathered_cut_copper",
+    "cavesandcliffs:oxidized_cut_copper",
+    "cavesandcliffs:cut_copper_slab",
+    "cavesandcliffs:exposed_cut_copper_slab",
+    "cavesandcliffs:weathered_cut_copper_slab",
+    "cavesandcliffs:oxidized_cut_copper_slab",
+    "cavesandcliffs:cut_copper_stairs",
+    "cavesandcliffs:exposed_cut_copper_stairs",
+    "cavesandcliffs:weathered_cut_copper_stairs",
+    "cavesandcliffs:oxidized_cut_copper_stairs"
+  ]
+}

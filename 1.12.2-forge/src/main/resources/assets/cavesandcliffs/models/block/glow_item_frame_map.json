@@ -1,0 +1,8 @@
+{
+  "parent": "cavesandcliffs:block/template_item_frame_map",
+  "textures": {
+    "particle": "blocks/planks_birch",
+    "wood": "blocks/planks_birch",
+    "back": "cavesandcliffs:block/glow_item_frame"
+  }
+}

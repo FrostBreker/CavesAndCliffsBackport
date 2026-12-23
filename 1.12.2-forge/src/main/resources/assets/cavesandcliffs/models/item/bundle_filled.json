@@ -1,0 +1,6 @@
+{
+  "parent": "cavesandcliffs:item/bundle",
+  "textures": {
+    "layer0": "cavesandcliffs:item/bundle_filled"
+  }
+}

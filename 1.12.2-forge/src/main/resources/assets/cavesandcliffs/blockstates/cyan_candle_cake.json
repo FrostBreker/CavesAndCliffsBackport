@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "cavesandcliffs:cyan_candle_cake"
+    },
+    "lit=true": {
+      "model": "cavesandcliffs:cyan_candle_cake_lit"
+    }
+  }
+}

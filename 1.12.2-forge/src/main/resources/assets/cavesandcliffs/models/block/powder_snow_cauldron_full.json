@@ -1,0 +1,11 @@
+{
+  "parent": "cavesandcliffs:block/template_cauldron_full",
+  "textures": {
+    "content": "cavesandcliffs:block/powder_snow",
+    "inside": "blocks/cauldron_inner",
+    "particle": "blocks/cauldron_side",
+    "top": "blocks/cauldron_top",
+    "bottom": "blocks/cauldron_bottom",
+    "side": "blocks/cauldron_side"
+  }
+}

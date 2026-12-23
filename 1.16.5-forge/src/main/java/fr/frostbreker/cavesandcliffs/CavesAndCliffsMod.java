@@ -10,7 +10,13 @@ import fr.frostbreker.cavesandcliffs.init.ModEntities;
 import fr.frostbreker.cavesandcliffs.init.ModItems;
 import fr.frostbreker.cavesandcliffs.init.ModParticles;
 import fr.frostbreker.cavesandcliffs.event.CommonEvents;
+import fr.frostbreker.cavesandcliffs.event.AdvancementEvents;
 import fr.frostbreker.cavesandcliffs.event.FreezeEvents;
+import fr.frostbreker.cavesandcliffs.event.LootEvents;
+import fr.frostbreker.cavesandcliffs.event.MobEvents;
+import fr.frostbreker.cavesandcliffs.init.ModBehaviors;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerPotBlock;
 import fr.frostbreker.cavesandcliffs.init.ModSounds;
@@ -49,8 +55,12 @@ public class CavesAndCliffsMod {
         ModItems.ITEMS.register(bus);
         ModEntities.ENTITIES.register(bus);
         ModSounds.SOUNDS.register(bus);
+        ModBiomes.SURFACES.register(bus);
         ModBiomes.BIOMES.register(bus);
+        ModWorldGen.FEATURES.register(bus);
         ModParticles.PARTICLES.register(bus);
+
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CaveConfig.SPEC);
 
         bus.addListener(this::commonSetup);
         bus.addListener(this::registerAttributes);
@@ -65,17 +75,21 @@ public class CavesAndCliffsMod {
         MinecraftForge.EVENT_BUS.register(ModWorldGen.class);
         MinecraftForge.EVENT_BUS.register(CommonEvents.class);
         MinecraftForge.EVENT_BUS.register(FreezeEvents.class);
+        MinecraftForge.EVENT_BUS.register(MobEvents.class);
+        MinecraftForge.EVENT_BUS.register(LootEvents.class);
+        MinecraftForge.EVENT_BUS.register(AdvancementEvents.class);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
             ModBiomes.registerBiomeManagers();
+            ModBehaviors.register();
             FlowerPotBlock pot = (FlowerPotBlock) Blocks.FLOWER_POT;
             pot.addPlant(ModBlocks.AZALEA.getId(), ModBlocks.POTTED_AZALEA);
             pot.addPlant(ModBlocks.FLOWERING_AZALEA.getId(), ModBlocks.POTTED_FLOWERING_AZALEA);
-            EntitySpawnPlacementRegistry.register(ModEntities.GOAT.get(), EntitySpawnPlacementRegistry.PlacementType.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, AnimalEntity::checkAnimalSpawnRules);
-            EntitySpawnPlacementRegistry.register(ModEntities.AXOLOTL.get(), EntitySpawnPlacementRegistry.PlacementType.IN_WATER, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, AxolotlEntity::checkAxolotlSpawnRules);
-            EntitySpawnPlacementRegistry.register(ModEntities.GLOW_SQUID.get(), EntitySpawnPlacementRegistry.PlacementType.IN_WATER, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, GlowSquidEntity::checkGlowSquidSpawnRules);
+            EntitySpawnPlacementRegistry.register(ModEntities.GOAT.get(), EntitySpawnPlacementRegistry.PlacementType.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, GoatEntity::checkGoatSpawnRules);
+            EntitySpawnPlacementRegistry.register(ModEntities.AXOLOTL.get(), ModEntities.IN_SHALLOW_WATER, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, AxolotlEntity::checkAxolotlSpawnRules);
+            EntitySpawnPlacementRegistry.register(ModEntities.GLOW_SQUID.get(), ModEntities.IN_SHALLOW_WATER, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, GlowSquidEntity::checkGlowSquidSpawnRules);
         });
         LOGGER.info("CavesAndCliffsBackport 1.16.5 initialized!");
     }

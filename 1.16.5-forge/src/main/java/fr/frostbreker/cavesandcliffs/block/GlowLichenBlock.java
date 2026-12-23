@@ -20,6 +20,7 @@ import net.minecraft.util.math.shapes.ISelectionContext;
 import net.minecraft.util.math.shapes.VoxelShape;
 import net.minecraft.util.math.shapes.VoxelShapes;
 import net.minecraft.world.IBlockReader;
+import net.minecraft.world.ISeedReader;
 import net.minecraft.world.IWorld;
 import net.minecraft.world.IWorldReader;
 import net.minecraft.world.World;
@@ -244,17 +245,21 @@ public class GlowLichenBlock extends Block implements IGrowable, IWaterLoggable 
         }
         Collections.shuffle(faces, rand);
         for (Direction face : faces) {
-            List<BlockPos[]> targets = getSpreadTargets(world, pos, state, face);
-            if (targets.isEmpty()) continue;
-            BlockPos[] target = targets.get(rand.nextInt(targets.size()));
-            BlockPos tpos = target[0];
-            Direction tface = Direction.from3DDataValue(target[1].getX());
-            BlockState placed = this.getStateForPlacement(world.getBlockState(tpos), world, tpos, tface);
-            if (placed != null) {
-                world.setBlock(tpos, placed, 2);
+            if (this.spreadFromFace(world, rand, pos, state, face)) {
                 return;
             }
         }
+    }
+
+    /** Adds one lichen face next to the given one. */
+    public boolean spreadFromFace(ISeedReader world, Random rand, BlockPos pos, BlockState state, Direction face) {
+        List<BlockPos[]> targets = this.getSpreadTargets(world, pos, state, face);
+        if (targets.isEmpty()) {
+            return false;
+        }
+        BlockPos[] target = targets.get(rand.nextInt(targets.size()));
+        BlockState placed = this.getStateForPlacement(world.getBlockState(target[0]), world, target[0], Direction.from3DDataValue(target[1].getX()));
+        return placed != null && world.setBlock(target[0], placed, 2);
     }
 
     /**

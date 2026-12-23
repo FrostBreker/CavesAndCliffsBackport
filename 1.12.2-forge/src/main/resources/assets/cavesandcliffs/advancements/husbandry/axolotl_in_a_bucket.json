@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:husbandry/root",
+  "display": {
+    "icon": {
+      "item": "cavesandcliffs:axolotl_bucket"
+    },
+    "title": {
+      "translate": "advancements.cavesandcliffs.axolotl_in_a_bucket.title"
+    },
+    "description": {
+      "translate": "advancements.cavesandcliffs.axolotl_in_a_bucket.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

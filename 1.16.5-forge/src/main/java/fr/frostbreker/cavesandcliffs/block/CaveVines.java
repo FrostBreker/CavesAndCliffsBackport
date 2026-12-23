@@ -28,6 +28,10 @@ public final class CaveVines {
         return ActionResultType.sidedSuccess(world.isClientSide);
     }
 
+    public static boolean hasBerries(BlockState state) {
+        return state.hasProperty(BERRIES) && state.getValue(BERRIES);
+    }
+
     public static int light(BlockState state) {
         return state.getValue(BERRIES) ? 14 : 0;
     }

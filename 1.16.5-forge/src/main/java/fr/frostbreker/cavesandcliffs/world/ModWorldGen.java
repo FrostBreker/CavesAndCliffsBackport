@@ -1,277 +1,222 @@
 package fr.frostbreker.cavesandcliffs.world;
 
-import fr.frostbreker.cavesandcliffs.block.AmethystClusterBlock;
-import fr.frostbreker.cavesandcliffs.block.BigDripleafBlock;
-import fr.frostbreker.cavesandcliffs.block.CaveVinesBlock;
-import fr.frostbreker.cavesandcliffs.block.SmallDripleafBlock;
-import net.minecraft.state.properties.DoubleBlockHalf;
-import fr.frostbreker.cavesandcliffs.block.GlowLichenBlock;
-import fr.frostbreker.cavesandcliffs.block.PointedDripstoneBlock;
+import fr.frostbreker.cavesandcliffs.CavesAndCliffsMod;
+import fr.frostbreker.cavesandcliffs.init.ModBiomes;
 import fr.frostbreker.cavesandcliffs.init.ModBlocks;
 import fr.frostbreker.cavesandcliffs.init.ModEntities;
+import fr.frostbreker.cavesandcliffs.world.feature.CaveDecoration;
+import fr.frostbreker.cavesandcliffs.world.feature.Dripstone;
+import fr.frostbreker.cavesandcliffs.world.feature.Geode;
+import fr.frostbreker.cavesandcliffs.world.feature.LushCaves;
+import fr.frostbreker.cavesandcliffs.world.feature.MountainFeatures;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityClassification;
-import net.minecraft.util.Direction;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.ISeedReader;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.MobSpawnInfo;
 import net.minecraft.world.gen.ChunkGenerator;
 import net.minecraft.world.gen.GenerationStage;
+import net.minecraft.world.gen.Heightmap;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.NoFeatureConfig;
 import net.minecraft.world.gen.feature.OreFeatureConfig;
 import net.minecraftforge.event.world.BiomeLoadingEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
+/** Puts the 1.17 and 1.18 generation in the overworld biomes. */
 public class ModWorldGen {
-    private static ConfiguredFeature<?, ?> COPPER_ORE_FEATURE;
-    private static ConfiguredFeature<?, ?> TUFF_FEATURE;
-    private static ConfiguredFeature<?, ?> UNDERGROUND_FEATURE;
+    public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(ForgeRegistries.FEATURES, CavesAndCliffsMod.MOD_ID);
 
-    private static void initFeatures() {
-        if (COPPER_ORE_FEATURE != null) return;
-        COPPER_ORE_FEATURE = Feature.ORE.configured(new OreFeatureConfig(OreFeatureConfig.FillerBlockType.NATURAL_STONE, ModBlocks.COPPER_ORE.get().defaultBlockState(), 10))
-                .range(96).squared().count(14);
-        TUFF_FEATURE = Feature.ORE.configured(new OreFeatureConfig(OreFeatureConfig.FillerBlockType.NATURAL_STONE, ModBlocks.TUFF.get().defaultBlockState(), 33))
-                .range(24).squared().count(4);
+    /**
+     * The cave features have vanilla counts for a height of 320 blocks. The cave biomes of this mod fill the
+     * heights 4 to 51, so the counts are scaled to keep the vanilla density.
+     */
+    private static final int CAVE_MIN_Y = 4;
+    private static final int CAVE_HEIGHT = 50;
 
-        Feature<NoFeatureConfig> customUnderground = new Feature<NoFeatureConfig>(NoFeatureConfig.CODEC) {
+    /** A feature that receives the lowest corner of the chunk. */
+    private interface ChunkPlacer {
+        void place(ISeedReader world, ChunkGenerator generator, Random rand, BlockPos corner);
+    }
+
+    private interface Placer {
+        void place(ISeedReader world, Random rand, BlockPos pos);
+    }
+
+    private static RegistryObject<Feature<NoFeatureConfig>> feature(String name, ChunkPlacer placer) {
+        return FEATURES.register(name, () -> new Feature<NoFeatureConfig>(NoFeatureConfig.CODEC) {
             @Override
-            public boolean place(ISeedReader world, ChunkGenerator gen, Random rand, BlockPos origin, NoFeatureConfig cfg) {
-                int cx = (origin.getX() >> 4) << 4;
-                int cz = (origin.getZ() >> 4) << 4;
-
-                // 1. Deepslate layer (Y=1..15) + Deepslate ore conversion
-                for (int x = 0; x < 16; x++) {
-                    for (int z = 0; z < 16; z++) {
-                        int maxY = 8 + rand.nextInt(8);
-                        for (int y = 1; y <= maxY; y++) {
-                            BlockPos p = new BlockPos(cx + x, y, cz + z);
-                            Block b = world.getBlockState(p).getBlock();
-                            if (b == Blocks.STONE) {
-                                world.setBlock(p, ModBlocks.DEEPSLATE.get().defaultBlockState(), 2);
-                            } else if (b == Blocks.COAL_ORE) {
-                                world.setBlock(p, ModBlocks.DEEPSLATE_COAL_ORE.get().defaultBlockState(), 2);
-                            } else if (b == Blocks.IRON_ORE) {
-                                world.setBlock(p, ModBlocks.DEEPSLATE_IRON_ORE.get().defaultBlockState(), 2);
-                            } else if (b == Blocks.GOLD_ORE) {
-                                world.setBlock(p, ModBlocks.DEEPSLATE_GOLD_ORE.get().defaultBlockState(), 2);
-                            } else if (b == Blocks.LAPIS_ORE) {
-                                world.setBlock(p, ModBlocks.DEEPSLATE_LAPIS_ORE.get().defaultBlockState(), 2);
-                            } else if (b == Blocks.REDSTONE_ORE) {
-                                world.setBlock(p, ModBlocks.DEEPSLATE_REDSTONE_ORE.get().defaultBlockState(), 2);
-                            } else if (b == Blocks.DIAMOND_ORE) {
-                                world.setBlock(p, ModBlocks.DEEPSLATE_DIAMOND_ORE.get().defaultBlockState(), 2);
-                            } else if (b == Blocks.EMERALD_ORE) {
-                                world.setBlock(p, ModBlocks.DEEPSLATE_EMERALD_ORE.get().defaultBlockState(), 2);
-                            } else if (b == ModBlocks.COPPER_ORE.get()) {
-                                world.setBlock(p, ModBlocks.DEEPSLATE_COPPER_ORE.get().defaultBlockState(), 2);
-                            }
-                        }
-                    }
-                }
-
-                // 2. Amethyst Geode (1 in 24 chunks)
-                if (rand.nextInt(24) == 0) {
-                    BlockPos center = new BlockPos(cx + 8, 14 + rand.nextInt(30), cz + 8);
-                    generateGeode(world, rand, center);
-                }
-
-                // 3. Underground Lush Cave pocket (1 in 12 chunks)
-                if (rand.nextInt(12) == 0) {
-                    BlockPos center = new BlockPos(cx + 8, 20 + rand.nextInt(28), cz + 8);
-                    generateLushPocket(world, rand, center);
-                }
-
-                // 4. Underground Dripstone Cave pocket (1 in 12 chunks)
-                if (rand.nextInt(12) == 0) {
-                    BlockPos center = new BlockPos(cx + 8, 16 + rand.nextInt(30), cz + 8);
-                    generateDripstonePocket(world, rand, center);
-                }
-
-                // 5. Glow lichen on cave walls (vanilla glow_lichen: ~20 attempts per chunk, underground only)
-                for (int i = 0; i < 20; i++) {
-                    BlockPos p = new BlockPos(cx + rand.nextInt(16), 1 + rand.nextInt(54), cz + rand.nextInt(16));
-                    placeGlowLichen(world, rand, p);
-                }
-
+            public boolean place(ISeedReader world, ChunkGenerator generator, Random rand, BlockPos origin, NoFeatureConfig config) {
+                placer.place(world, generator, rand, new BlockPos(origin.getX() & ~15, 0, origin.getZ() & ~15));
                 return true;
             }
-        };
-        UNDERGROUND_FEATURE = customUnderground.configured(NoFeatureConfig.INSTANCE);
+        });
     }
 
-    private static void generateGeode(ISeedReader world, Random rand, BlockPos center) {
-        int radius = 5 + rand.nextInt(2);
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dy = -radius; dy <= radius; dy++) {
-                for (int dz = -radius; dz <= radius; dz++) {
-                    double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                    BlockPos p = center.offset(dx, dy, dz);
-                    if (p.getY() < 4 || p.getY() > 55) continue;
-                    if (dist <= radius - 2.3) {
-                        world.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
-                    } else if (dist <= radius - 1.3) {
-                        boolean budding = rand.nextInt(6) == 0;
-                        world.setBlock(p, (budding ? ModBlocks.BUDDING_AMETHYST.get() : ModBlocks.AMETHYST_BLOCK.get()).defaultBlockState(), 2);
-                        if (budding) {
-                            for (Direction dir : Direction.values()) {
-                                BlockPos adj = p.relative(dir);
-                                if (adj.distSqr(center) < p.distSqr(center) && rand.nextInt(2) == 0) {
-                                    world.setBlock(adj, ModBlocks.AMETHYST_CLUSTER.get().defaultBlockState().setValue(AmethystClusterBlock.FACING, dir), 2);
-                                }
-                            }
-                        }
-                    } else if (dist <= radius - 0.5) {
-                        world.setBlock(p, ModBlocks.CALCITE.get().defaultBlockState(), 2);
-                    } else if (dist <= radius) {
-                        world.setBlock(p, ModBlocks.SMOOTH_BASALT.get().defaultBlockState(), 2);
+    private static final RegistryObject<Feature<NoFeatureConfig>> GEODES = feature("amethyst_geode", (world, generator, rand, corner) -> {
+        if (rand.nextInt(24) == 0) {
+            Geode.place(world, rand, corner.offset(rand.nextInt(16), 6 + rand.nextInt(25), rand.nextInt(16)));
+        }
+    });
+    private static final RegistryObject<Feature<NoFeatureConfig>> ORES = feature("ore_veins", (world, generator, rand, corner) ->
+            CaveDecoration.oreVeins(world, rand, corner.getX(), corner.getZ()));
+    private static final RegistryObject<Feature<NoFeatureConfig>> CAVES = feature("cave_decoration", ModWorldGen::decorateCaves);
+    private static final RegistryObject<Feature<NoFeatureConfig>> MEADOW_PLANTS = feature("meadow_plants", (world, generator, rand, corner) -> {
+        MountainFeatures.meadowFlowers(world, rand, corner.offset(rand.nextInt(16), 0, rand.nextInt(16)));
+        if (rand.nextInt(100) == 0) {
+            MountainFeatures.meadowTree(world, generator, rand, corner.offset(rand.nextInt(16), 0, rand.nextInt(16)));
+        }
+    });
+    private static final RegistryObject<Feature<NoFeatureConfig>> GROVE_TREES = feature("grove_trees", (world, generator, rand, corner) -> {
+        int count = rand.nextFloat() < 0.1F ? 11 : 10;
+        for (int i = 0; i < count; i++) {
+            MountainFeatures.groveTree(world, generator, rand, corner.offset(rand.nextInt(16), 0, rand.nextInt(16)));
+        }
+    });
+
+    private static void decorateCaves(ISeedReader world, ChunkGenerator generator, Random rand, BlockPos corner) {
+        placeDeepslate(world, rand, corner);
+
+        for (int i = 8 + rand.nextInt(2); i > 0; i--) {
+            CaveDecoration.underwaterMagma(world, rand, corner.offset(rand.nextInt(16), CAVE_MIN_Y + rand.nextInt(CAVE_HEIGHT), rand.nextInt(16)));
+        }
+
+        boolean lush = false;
+        boolean dripstone = false;
+        for (int x = 2; x < 16; x += 4) {
+            for (int z = 2; z < 16; z += 4) {
+                for (int y = 6; y < 52; y += 12) {
+                    ResourceLocation biome = caveBiome(world, corner.offset(x, y, z));
+                    lush |= CaveBiomes.LUSH_CAVES.equals(biome);
+                    dripstone |= CaveBiomes.DRIPSTONE_CAVES.equals(biome);
+                }
+            }
+        }
+        if (dripstone) {
+            scatter(world, rand, corner, 3 + rand.nextInt(6), CaveBiomes.DRIPSTONE_CAVES, Dripstone::large);
+            scatter(world, rand, corner, 8 + rand.nextInt(8), CaveBiomes.DRIPSTONE_CAVES, Dripstone::cluster);
+            scatter(world, rand, corner, 32 + rand.nextInt(11), CaveBiomes.DRIPSTONE_CAVES, Dripstone::spikes);
+        }
+        for (int i = 17 + rand.nextInt(10); i > 0; i--) {
+            BlockPos pos = corner.offset(rand.nextInt(16), 1 + rand.nextInt(60), rand.nextInt(16));
+            if (pos.getY() <= world.getHeight(Heightmap.Type.OCEAN_FLOOR, pos.getX(), pos.getZ()) - 13) {
+                CaveDecoration.glowLichen(world, rand, pos);
+            }
+        }
+        if (lush) {
+            scatter(world, rand, corner, 20, CaveBiomes.LUSH_CAVES, LushCaves::mossCeiling);
+            scatter(world, rand, corner, 30, CaveBiomes.LUSH_CAVES, LushCaves::caveVines);
+            scatter(world, rand, corner, 10, CaveBiomes.LUSH_CAVES, LushCaves::clay);
+            scatter(world, rand, corner, 20, CaveBiomes.LUSH_CAVES, LushCaves::mossFloor);
+            if (rand.nextInt(2) == 0) {
+                scatter(world, rand, corner, 1, CaveBiomes.LUSH_CAVES, (w, r, p) -> LushCaves.rootedAzaleaTree(w, r, p));
+            }
+            scatter(world, rand, corner, 4, CaveBiomes.LUSH_CAVES, LushCaves::sporeBlossom);
+            scatter(world, rand, corner, 40, CaveBiomes.LUSH_CAVES, LushCaves::vines);
+        }
+    }
+
+    private static ResourceLocation caveBiome(ISeedReader world, BlockPos pos) {
+        Biome biome = world.getBiome(pos);
+        return CaveBiomes.isCaveBiome(biome) ? biome.getRegistryName() : null;
+    }
+
+    private static void scatter(ISeedReader world, Random rand, BlockPos corner, int count, ResourceLocation biome, Placer placer) {
+        for (int i = 0; i < count; i++) {
+            BlockPos pos = corner.offset(rand.nextInt(16), CAVE_MIN_Y + rand.nextInt(CAVE_HEIGHT), rand.nextInt(16));
+            if (biome.equals(caveBiome(world, pos))) {
+                placer.place(world, rand, pos);
+            }
+        }
+    }
+
+    /** Deepslate replaces the stone and the ores from the bottom of the world to y 8 to 15. */
+    private static void placeDeepslate(ISeedReader world, Random rand, BlockPos corner) {
+        Map<Block, BlockState> deep = deepslateBlocks();
+        BlockPos.Mutable pos = new BlockPos.Mutable();
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                for (int y = 1; y <= 15; y++) {
+                    // Vanilla mixes the two stones over 8 blocks.
+                    if (y > 8 && rand.nextInt(8) < y - 8) {
+                        continue;
+                    }
+                    pos.set(corner.getX() + x, y, corner.getZ() + z);
+                    BlockState state = deep.get(world.getBlockState(pos).getBlock());
+                    if (state != null) {
+                        world.setBlock(pos, state, 2);
                     }
                 }
             }
         }
     }
 
-    private static void generateLushPocket(ISeedReader world, Random rand, BlockPos center) {
-        int rx = 6, ry = 4, rz = 6;
-        for (int dx = -rx; dx <= rx; dx++) {
-            for (int dy = -ry; dy <= ry; dy++) {
-                for (int dz = -rz; dz <= rz; dz++) {
-                    double norm = (dx * dx) / (double) (rx * rx) + (dy * dy) / (double) (ry * ry) + (dz * dz) / (double) (rz * rz);
-                    BlockPos p = center.offset(dx, dy, dz);
-                    if (norm < 0.72) {
-                        world.setBlock(p, dy <= -ry + 1 ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
-                    } else if (norm <= 1.0) {
-                        world.setBlock(p, ModBlocks.MOSS_BLOCK.get().defaultBlockState(), 2);
-                    }
-                }
-            }
+    private static Map<Block, BlockState> deepslateBlocks() {
+        if (deepslate == null) {
+            Map<Block, BlockState> map = new IdentityHashMap<>();
+            map.put(Blocks.STONE, ModBlocks.DEEPSLATE.get().defaultBlockState());
+            map.put(Blocks.INFESTED_STONE, ModBlocks.INFESTED_DEEPSLATE.get().defaultBlockState());
+            map.put(Blocks.COAL_ORE, ModBlocks.DEEPSLATE_COAL_ORE.get().defaultBlockState());
+            map.put(Blocks.IRON_ORE, ModBlocks.DEEPSLATE_IRON_ORE.get().defaultBlockState());
+            map.put(Blocks.GOLD_ORE, ModBlocks.DEEPSLATE_GOLD_ORE.get().defaultBlockState());
+            map.put(Blocks.LAPIS_ORE, ModBlocks.DEEPSLATE_LAPIS_ORE.get().defaultBlockState());
+            map.put(Blocks.REDSTONE_ORE, ModBlocks.DEEPSLATE_REDSTONE_ORE.get().defaultBlockState());
+            map.put(Blocks.DIAMOND_ORE, ModBlocks.DEEPSLATE_DIAMOND_ORE.get().defaultBlockState());
+            map.put(Blocks.EMERALD_ORE, ModBlocks.DEEPSLATE_EMERALD_ORE.get().defaultBlockState());
+            map.put(ModBlocks.COPPER_ORE.get(), ModBlocks.DEEPSLATE_COPPER_ORE.get().defaultBlockState());
+            deepslate = map;
         }
-        for (int dx = -rx + 1; dx <= rx - 1; dx++) {
-            for (int dz = -rz + 1; dz <= rz - 1; dz++) {
-                for (int dy = -ry + 1; dy <= ry - 1; dy++) {
-                    BlockPos p = center.offset(dx, dy, dz);
-                    if (!world.getBlockState(p).isAir()) continue;
-                    if (world.getBlockState(p.below()).is(ModBlocks.MOSS_BLOCK.get())) {
-                        int r = rand.nextInt(8);
-                        if (r < 2) world.setBlock(p, ModBlocks.MOSS_CARPET.get().defaultBlockState(), 2);
-                        else if (r == 2) world.setBlock(p, ModBlocks.AZALEA.get().defaultBlockState(), 2);
-                        else if (r == 3) world.setBlock(p, ModBlocks.FLOWERING_AZALEA.get().defaultBlockState(), 2);
-                        else if (r == 4) {
-                            Direction facing = Direction.Plane.HORIZONTAL.getRandomDirection(rand);
-                            if (rand.nextBoolean()) {
-                                BigDripleafBlock.placeWithRandomHeight(world, rand, p, facing);
-                            } else if (world.getBlockState(p.above()).isAir()) {
-                                BlockState small = ModBlocks.SMALL_DRIPLEAF.get().defaultBlockState().setValue(SmallDripleafBlock.FACING, facing);
-                                world.setBlock(p, small.setValue(SmallDripleafBlock.HALF, DoubleBlockHalf.LOWER), 2);
-                                world.setBlock(p.above(), small.setValue(SmallDripleafBlock.HALF, DoubleBlockHalf.UPPER), 2);
-                            }
-                        }
-                    } else if (world.getBlockState(p.above()).is(ModBlocks.MOSS_BLOCK.get())) {
-                        if (rand.nextInt(5) == 0) {
-                            placeCaveVines(world, rand, p);
-                        } else if (rand.nextInt(14) == 0) {
-                            world.setBlock(p, ModBlocks.SPORE_BLOSSOM.get().defaultBlockState(), 2);
-                        }
-                    }
-                }
-            }
-        }
+        return deepslate;
     }
 
-    /** A hanging cave vine column: body blocks then a head, berries on 11 % of the blocks (vanilla 1.17). */
-    private static void placeCaveVines(ISeedReader world, Random rand, BlockPos top) {
-        int length = 1 + rand.nextInt(rand.nextInt(19) + 1);
-        BlockPos.Mutable m = top.mutable();
-        int placed = 0;
-        while (placed < length && world.getBlockState(m).isAir()) {
-            placed++;
-            m.move(Direction.DOWN);
-        }
-        m.set(top);
-        for (int i = 0; i < placed; i++) {
-            boolean head = i == placed - 1;
-            BlockState state = head
-                    ? ModBlocks.CAVE_VINES.get().defaultBlockState().setValue(CaveVinesBlock.AGE, rand.nextInt(25))
-                    : ModBlocks.CAVE_VINES_PLANT.get().defaultBlockState();
-            world.setBlock(m, state.setValue(CaveVinesBlock.BERRIES, rand.nextFloat() < 0.11F), 2);
-            m.move(Direction.DOWN);
-        }
+    private static Map<Block, BlockState> deepslate;
+
+    private static ConfiguredFeature<?, ?> ore(Block block, int size, int range, int count) {
+        return Feature.ORE.configured(new OreFeatureConfig(OreFeatureConfig.FillerBlockType.NATURAL_STONE, block.defaultBlockState(), size)).range(range).squared().count(count);
     }
 
-    private static void placeGlowLichen(ISeedReader world, Random rand, BlockPos pos) {
-        GlowLichenBlock lichen = (GlowLichenBlock) ModBlocks.GLOW_LICHEN.get();
-        if (!world.isEmptyBlock(pos) || world.canSeeSkyFromBelowWater(pos)) {
+    /** Low priority: the deepslate also has to replace the ores that other mods add. */
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void onBiomeLoading(BiomeLoadingEvent event) {
+        Biome.Category category = event.getCategory();
+        if (category == Biome.Category.NETHER || category == Biome.Category.THEEND || category == Biome.Category.NONE || event.getName() == null) {
             return;
         }
-        java.util.List<Direction> dirs = new java.util.ArrayList<>(java.util.Arrays.asList(Direction.values()));
-        java.util.Collections.shuffle(dirs, rand);
-        for (Direction d : dirs) {
-            BlockState placed = lichen.getStateForPlacement(world.getBlockState(pos), world, pos, d);
-            if (placed != null) {
-                world.setBlock(pos, placed, 2);
-                // Vanilla spreads each patch a few times along the same wall.
-                for (int s = 0; s < 3; s++) {
-                    BlockPos next = pos.relative(dirs.get(rand.nextInt(dirs.size())));
-                    BlockState n = lichen.getStateForPlacement(world.getBlockState(next), world, next, d);
-                    if (n != null) {
-                        world.setBlock(next, n, 2);
-                    }
-                }
-                return;
-            }
+        event.getGeneration().addFeature(GenerationStage.Decoration.LOCAL_MODIFICATIONS, GEODES.get().configured(NoFeatureConfig.INSTANCE));
+        event.getGeneration().addFeature(GenerationStage.Decoration.UNDERGROUND_ORES, ore(ModBlocks.COPPER_ORE.get(), 10, 96, 14));
+        event.getGeneration().addFeature(GenerationStage.Decoration.UNDERGROUND_ORES, ore(ModBlocks.TUFF.get(), 33, 24, 4));
+        event.getGeneration().addFeature(GenerationStage.Decoration.UNDERGROUND_ORES, ORES.get().configured(NoFeatureConfig.INSTANCE));
+        event.getGeneration().addFeature(GenerationStage.Decoration.UNDERGROUND_DECORATION, CAVES.get().configured(NoFeatureConfig.INSTANCE));
+        addSpawn(event, ModEntities.UNDERGROUND_WATER_CREATURE, new MobSpawnInfo.Spawners(ModEntities.GLOW_SQUID.get(), 10, 4, 6));
+
+        ResourceLocation name = event.getName();
+        if (name.equals(ModBiomes.MEADOW.getId())) {
+            event.getGeneration().addFeature(GenerationStage.Decoration.VEGETAL_DECORATION, MEADOW_PLANTS.get().configured(NoFeatureConfig.INSTANCE));
+        } else if (name.equals(ModBiomes.GROVE.getId())) {
+            event.getGeneration().addFeature(GenerationStage.Decoration.VEGETAL_DECORATION, GROVE_TREES.get().configured(NoFeatureConfig.INSTANCE));
+        } else if (name.equals(ModBiomes.SNOWY_SLOPES.getId()) || name.equals(ModBiomes.JAGGED_PEAKS.getId()) || name.equals(ModBiomes.FROZEN_PEAKS.getId())) {
+            addSpawn(event, EntityClassification.CREATURE, new MobSpawnInfo.Spawners(ModEntities.GOAT.get(), 5, 1, 3));
         }
     }
 
-    private static void generateDripstonePocket(ISeedReader world, Random rand, BlockPos center) {
-        int rx = 6, ry = 5, rz = 6;
-        for (int dx = -rx; dx <= rx; dx++) {
-            for (int dy = -ry; dy <= ry; dy++) {
-                for (int dz = -rz; dz <= rz; dz++) {
-                    double norm = (dx * dx) / (double) (rx * rx) + (dy * dy) / (double) (ry * ry) + (dz * dz) / (double) (rz * rz);
-                    BlockPos p = center.offset(dx, dy, dz);
-                    if (norm < 0.72) {
-                        world.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
-                    } else if (norm <= 1.0) {
-                        world.setBlock(p, ModBlocks.DRIPSTONE_BLOCK.get().defaultBlockState(), 2);
-                    }
-                }
-            }
-        }
-        for (int dx = -rx + 1; dx <= rx - 1; dx++) {
-            for (int dz = -rz + 1; dz <= rz - 1; dz++) {
-                for (int dy = -ry + 1; dy <= ry - 1; dy++) {
-                    BlockPos p = center.offset(dx, dy, dz);
-                    if (!world.getBlockState(p).isAir()) continue;
-                    if (world.getBlockState(p.below()).is(ModBlocks.DRIPSTONE_BLOCK.get()) && rand.nextInt(4) == 0) {
-                        world.setBlock(p, ModBlocks.POINTED_DRIPSTONE.get().defaultBlockState().setValue(PointedDripstoneBlock.TIP_DIRECTION, Direction.UP), 2);
-                    } else if (world.getBlockState(p.above()).is(ModBlocks.DRIPSTONE_BLOCK.get()) && rand.nextInt(4) == 0) {
-                        world.setBlock(p, ModBlocks.POINTED_DRIPSTONE.get().defaultBlockState().setValue(PointedDripstoneBlock.TIP_DIRECTION, Direction.DOWN), 2);
-                    }
-                }
-            }
-        }
-    }
-
-    @SubscribeEvent
-    public static void onBiomeLoading(BiomeLoadingEvent event) {
-        if (event.getCategory() == Biome.Category.NETHER || event.getCategory() == Biome.Category.THEEND) return;
-        initFeatures();
-        event.getGeneration().addFeature(GenerationStage.Decoration.UNDERGROUND_ORES, COPPER_ORE_FEATURE);
-        event.getGeneration().addFeature(GenerationStage.Decoration.UNDERGROUND_ORES, TUFF_FEATURE);
-        event.getGeneration().addFeature(GenerationStage.Decoration.UNDERGROUND_DECORATION, UNDERGROUND_FEATURE);
-
-        event.getSpawns().getSpawner(EntityClassification.WATER_CREATURE).add(new MobSpawnInfo.Spawners(ModEntities.AXOLOTL.get(), 8, 2, 4));
-        event.getSpawns().getSpawner(EntityClassification.WATER_CREATURE).add(new MobSpawnInfo.Spawners(ModEntities.GLOW_SQUID.get(), 6, 2, 4));
-
-        if (event.getCategory() == Biome.Category.EXTREME_HILLS || event.getCategory() == Biome.Category.ICY) {
-            event.getSpawns().getSpawner(EntityClassification.CREATURE).add(new MobSpawnInfo.Spawners(ModEntities.GOAT.get(), 8, 2, 4));
+    private static void addSpawn(BiomeLoadingEvent event, EntityClassification category, MobSpawnInfo.Spawners spawner) {
+        List<MobSpawnInfo.Spawners> spawners = event.getSpawns().getSpawner(category);
+        if (spawners != null) {
+            spawners.add(spawner);
         }
     }
 }

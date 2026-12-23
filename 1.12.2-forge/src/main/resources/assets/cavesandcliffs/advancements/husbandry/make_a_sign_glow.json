@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:husbandry/root",
+  "display": {
+    "icon": {
+      "item": "cavesandcliffs:glow_ink_sac"
+    },
+    "title": {
+      "translate": "advancements.cavesandcliffs.make_a_sign_glow.title"
+    },
+    "description": {
+      "translate": "advancements.cavesandcliffs.make_a_sign_glow.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

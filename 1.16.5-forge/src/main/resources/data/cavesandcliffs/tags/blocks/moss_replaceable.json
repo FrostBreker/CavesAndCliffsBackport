@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:base_stone_overworld",
+    "cavesandcliffs:cave_vines",
+    "cavesandcliffs:cave_vines_plant",
+    "#cavesandcliffs:dirt"
+  ]
+}

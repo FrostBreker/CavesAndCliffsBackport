@@ -37,7 +37,7 @@ public class ModItems {
             () -> new PowderSnowBucketItem(ModBlocks.POWDER_SNOW.get(), new Item.Properties().tab(CavesAndCliffsMod.TAB).stacksTo(1)));
 
     public static final RegistryObject<Item> AXOLOTL_BUCKET = ITEMS.register("axolotl_bucket",
-            () -> new AxolotlBucketItem(new Item.Properties().tab(CavesAndCliffsMod.TAB).stacksTo(1)));
+            () -> new AxolotlBucketItem(() -> net.minecraft.fluid.Fluids.WATER, new Item.Properties().tab(CavesAndCliffsMod.TAB).stacksTo(1)));
 
     public static final RegistryObject<Item> MUSIC_DISC_OTHERSIDE = ITEMS.register("music_disc_otherside",
             () -> new MusicDiscItem(14, ModSounds.MUSIC_DISC_OTHERSIDE, new Item.Properties().tab(CavesAndCliffsMod.TAB).stacksTo(1).rarity(Rarity.RARE)));

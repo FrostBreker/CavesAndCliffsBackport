@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "berries=false": {
+      "model": "cavesandcliffs:cave_vines_plant"
+    },
+    "berries=true": {
+      "model": "cavesandcliffs:cave_vines_plant_lit"
+    }
+  }
+}

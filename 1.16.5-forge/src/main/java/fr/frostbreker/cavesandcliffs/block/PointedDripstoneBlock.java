@@ -1,7 +1,9 @@
 package fr.frostbreker.cavesandcliffs.block;
 
 import fr.frostbreker.cavesandcliffs.init.ModBlocks;
+import fr.frostbreker.cavesandcliffs.init.ModParticles;
 import fr.frostbreker.cavesandcliffs.init.ModSounds;
+import fr.frostbreker.cavesandcliffs.mixin.FallingBlockEntityAccessor;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -16,13 +18,13 @@ import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.BlockItemUseContext;
-import net.minecraft.particles.ParticleTypes;
 import net.minecraft.pathfinding.PathType;
 import net.minecraft.state.BooleanProperty;
 import net.minecraft.state.DirectionProperty;
 import net.minecraft.state.EnumProperty;
 import net.minecraft.state.StateContainer;
 import net.minecraft.state.properties.BlockStateProperties;
+import net.minecraft.util.DamageSource;
 import net.minecraft.util.Direction;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
@@ -44,6 +46,9 @@ import java.util.Random;
  * grow under a dripstone block with water above, drip and fill cauldrons below.
  */
 public class PointedDripstoneBlock extends Block implements IWaterLoggable {
+    public static final DamageSource FALLING_STALACTITE = new DamageSource("fallingStalactite");
+    public static final DamageSource STALAGMITE = new DamageSource("stalagmite").bypassArmor();
+    private static final ThreadLocal<Entity> IMPALED = new ThreadLocal<>();
     public static final DirectionProperty TIP_DIRECTION = DirectionProperty.create("vertical_direction", Direction.UP, Direction.DOWN);
     public static final EnumProperty<DripstoneThickness> THICKNESS = EnumProperty.create("thickness", DripstoneThickness.class);
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
@@ -107,10 +112,19 @@ public class PointedDripstoneBlock extends Block implements IWaterLoggable {
     public void fallOn(World world, BlockPos pos, Entity entity, float distance) {
         BlockState state = world.getBlockState(pos);
         if (state.is(this) && state.getValue(TIP_DIRECTION) == Direction.UP && state.getValue(THICKNESS) == DripstoneThickness.TIP) {
-            entity.causeFallDamage(distance + 2.0F, 2.0F);
+            IMPALED.set(entity);
+            try {
+                entity.causeFallDamage(distance + 2.0F, 2.0F);
+            } finally {
+                IMPALED.remove();
+            }
         } else {
             super.fallOn(world, pos, entity, distance);
         }
+    }
+
+    public static boolean isFallingOnStalagmite(Entity entity) {
+        return IMPALED.get() == entity;
     }
 
     @Override
@@ -121,7 +135,7 @@ public class PointedDripstoneBlock extends Block implements IWaterLoggable {
             double x = pos.getX() + 0.5D;
             double y = pos.getY() + 1 - 0.6875D - 0.0625D;
             double z = pos.getZ() + 0.5D;
-            world.addParticle(fluid == Fluids.LAVA ? ParticleTypes.DRIPPING_LAVA : ParticleTypes.DRIPPING_WATER, x, y, z, 0.0D, 0.0D, 0.0D);
+            world.addParticle(fluid == Fluids.LAVA ? ModParticles.DRIPPING_DRIPSTONE_LAVA.get() : ModParticles.DRIPPING_DRIPSTONE_WATER.get(), x, y, z, 0.0D, 0.0D, 0.0D);
         }
     }
 
@@ -197,8 +211,12 @@ public class PointedDripstoneBlock extends Block implements IWaterLoggable {
             FallingBlockEntity falling = new FallingBlockEntity(world, m.getX() + 0.5D, m.getY(), m.getZ() + 0.5D, current);
             if (isTip(current, true)) {
                 falling.setHurtsEntities(true);
+                // A longer stalactite hurts more: 6 damage or more for each block it falls, up to 40.
+                ((FallingBlockEntityAccessor) falling).cavesandcliffs$setFallDamageAmount(Math.max(1 + pos.getY() - m.getY(), 6));
             }
             world.setBlock(m, current.getFluidState().createLegacyBlock(), 3);
+            // With a time of 0 the entity expects its block at this place, and it disappears without it.
+            falling.time = 1;
             world.addFreshEntity(falling);
             if (isTip(current, true)) {
                 break;

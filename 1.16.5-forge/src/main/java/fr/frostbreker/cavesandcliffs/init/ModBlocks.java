@@ -28,6 +28,12 @@ public class ModBlocks {
         return AbstractBlock.Properties.of(Material.METAL, MaterialColor.COLOR_ORANGE).strength(3.0F, 6.0F).requiresCorrectToolForDrops().harvestTool(ToolType.PICKAXE).harvestLevel(1).sound(ModSoundTypes.COPPER);
     }
 
+    /** Vanilla map colours: orange, light grey terracotta, warped stem, warped nylium. */
+    private static AbstractBlock.Properties copperProps(int stage) {
+        MaterialColor color = stage == 0 ? MaterialColor.COLOR_ORANGE : stage == 1 ? MaterialColor.TERRACOTTA_LIGHT_GRAY : stage == 2 ? MaterialColor.WARPED_STEM : MaterialColor.WARPED_NYLIUM;
+        return AbstractBlock.Properties.of(Material.METAL, color).strength(3.0F, 6.0F).requiresCorrectToolForDrops().harvestTool(ToolType.PICKAXE).harvestLevel(1).sound(ModSoundTypes.COPPER);
+    }
+
     // === COPPER ORES & RAW BLOCKS ===
     public static final RegistryObject<Block> COPPER_ORE = register("copper_ore", () -> new OreBlock(stoneProps(3.0F, 3.0F).harvestLevel(1)));
     public static final RegistryObject<Block> DEEPSLATE_COPPER_ORE = register("deepslate_copper_ore", () -> new OreBlock(stoneProps(4.5F, 3.0F).sound(ModSoundTypes.DEEPSLATE).harvestLevel(1)));
@@ -35,54 +41,52 @@ public class ModBlocks {
     public static final RegistryObject<Block> RAW_IRON_BLOCK = register("raw_iron_block", () -> new Block(stoneProps(5.0F, 6.0F).harvestLevel(1)));
     public static final RegistryObject<Block> RAW_GOLD_BLOCK = register("raw_gold_block", () -> new Block(stoneProps(5.0F, 6.0F).harvestLevel(2)));
 
-    // === COPPER OXIDATION FAMILY ===
-    public static final RegistryObject<Block> OXIDIZED_COPPER = register("oxidized_copper", () -> new OxidizableCopperBlock(copperProps(), null, () -> ModBlocks.WAXED_OXIDIZED_COPPER.get(), () -> ModBlocks.WEATHERED_COPPER.get(), false));
-    public static final RegistryObject<Block> WEATHERED_COPPER = register("weathered_copper", () -> new OxidizableCopperBlock(copperProps().randomTicks(), () -> OXIDIZED_COPPER.get(), () -> ModBlocks.WAXED_WEATHERED_COPPER.get(), () -> ModBlocks.EXPOSED_COPPER.get(), false));
-    public static final RegistryObject<Block> EXPOSED_COPPER = register("exposed_copper", () -> new OxidizableCopperBlock(copperProps().randomTicks(), () -> WEATHERED_COPPER.get(), () -> ModBlocks.WAXED_EXPOSED_COPPER.get(), () -> ModBlocks.COPPER_BLOCK.get(), false));
-    public static final RegistryObject<Block> COPPER_BLOCK = register("copper_block", () -> new OxidizableCopperBlock(copperProps().randomTicks(), () -> EXPOSED_COPPER.get(), () -> ModBlocks.WAXED_COPPER_BLOCK.get(), null, false));
+    // === COPPER: four stages, plain and waxed ===
+    public static final RegistryObject<Block> COPPER_BLOCK = register("copper_block", () -> new OxidizableCopperBlock(copperProps(0).randomTicks(), 0, false));
+    public static final RegistryObject<Block> EXPOSED_COPPER = register("exposed_copper", () -> new OxidizableCopperBlock(copperProps(1).randomTicks(), 1, false));
+    public static final RegistryObject<Block> WEATHERED_COPPER = register("weathered_copper", () -> new OxidizableCopperBlock(copperProps(2).randomTicks(), 2, false));
+    public static final RegistryObject<Block> OXIDIZED_COPPER = register("oxidized_copper", () -> new OxidizableCopperBlock(copperProps(3), 3, false));
+    public static final RegistryObject<Block> WAXED_COPPER_BLOCK = register("waxed_copper_block", () -> new OxidizableCopperBlock(copperProps(0), 0, true));
+    public static final RegistryObject<Block> WAXED_EXPOSED_COPPER = register("waxed_exposed_copper", () -> new OxidizableCopperBlock(copperProps(1), 1, true));
+    public static final RegistryObject<Block> WAXED_WEATHERED_COPPER = register("waxed_weathered_copper", () -> new OxidizableCopperBlock(copperProps(2), 2, true));
+    public static final RegistryObject<Block> WAXED_OXIDIZED_COPPER = register("waxed_oxidized_copper", () -> new OxidizableCopperBlock(copperProps(3), 3, true));
 
-    public static final RegistryObject<Block> WAXED_COPPER_BLOCK = register("waxed_copper_block", () -> new OxidizableCopperBlock(copperProps(), null, null, () -> COPPER_BLOCK.get(), true));
-    public static final RegistryObject<Block> WAXED_EXPOSED_COPPER = register("waxed_exposed_copper", () -> new OxidizableCopperBlock(copperProps(), null, null, () -> EXPOSED_COPPER.get(), true));
-    public static final RegistryObject<Block> WAXED_WEATHERED_COPPER = register("waxed_weathered_copper", () -> new OxidizableCopperBlock(copperProps(), null, null, () -> WEATHERED_COPPER.get(), true));
-    public static final RegistryObject<Block> WAXED_OXIDIZED_COPPER = register("waxed_oxidized_copper", () -> new OxidizableCopperBlock(copperProps(), null, null, () -> OXIDIZED_COPPER.get(), true));
+    public static final RegistryObject<Block> CUT_COPPER = register("cut_copper", () -> new OxidizableCopperBlock(copperProps(0).randomTicks(), 0, false));
+    public static final RegistryObject<Block> EXPOSED_CUT_COPPER = register("exposed_cut_copper", () -> new OxidizableCopperBlock(copperProps(1).randomTicks(), 1, false));
+    public static final RegistryObject<Block> WEATHERED_CUT_COPPER = register("weathered_cut_copper", () -> new OxidizableCopperBlock(copperProps(2).randomTicks(), 2, false));
+    public static final RegistryObject<Block> OXIDIZED_CUT_COPPER = register("oxidized_cut_copper", () -> new OxidizableCopperBlock(copperProps(3), 3, false));
+    public static final RegistryObject<Block> WAXED_CUT_COPPER = register("waxed_cut_copper", () -> new OxidizableCopperBlock(copperProps(0), 0, true));
+    public static final RegistryObject<Block> WAXED_EXPOSED_CUT_COPPER = register("waxed_exposed_cut_copper", () -> new OxidizableCopperBlock(copperProps(1), 1, true));
+    public static final RegistryObject<Block> WAXED_WEATHERED_CUT_COPPER = register("waxed_weathered_cut_copper", () -> new OxidizableCopperBlock(copperProps(2), 2, true));
+    public static final RegistryObject<Block> WAXED_OXIDIZED_CUT_COPPER = register("waxed_oxidized_cut_copper", () -> new OxidizableCopperBlock(copperProps(3), 3, true));
 
-    public static final RegistryObject<Block> OXIDIZED_CUT_COPPER = register("oxidized_cut_copper", () -> new OxidizableCopperBlock(copperProps(), null, () -> ModBlocks.WAXED_OXIDIZED_CUT_COPPER.get(), () -> ModBlocks.WEATHERED_CUT_COPPER.get(), false));
-    public static final RegistryObject<Block> WEATHERED_CUT_COPPER = register("weathered_cut_copper", () -> new OxidizableCopperBlock(copperProps().randomTicks(), () -> OXIDIZED_CUT_COPPER.get(), () -> ModBlocks.WAXED_WEATHERED_CUT_COPPER.get(), () -> ModBlocks.EXPOSED_CUT_COPPER.get(), false));
-    public static final RegistryObject<Block> EXPOSED_CUT_COPPER = register("exposed_cut_copper", () -> new OxidizableCopperBlock(copperProps().randomTicks(), () -> WEATHERED_CUT_COPPER.get(), () -> ModBlocks.WAXED_EXPOSED_CUT_COPPER.get(), () -> ModBlocks.CUT_COPPER.get(), false));
-    public static final RegistryObject<Block> CUT_COPPER = register("cut_copper", () -> new OxidizableCopperBlock(copperProps().randomTicks(), () -> EXPOSED_CUT_COPPER.get(), () -> ModBlocks.WAXED_CUT_COPPER.get(), null, false));
+    public static final RegistryObject<Block> CUT_COPPER_STAIRS = register("cut_copper_stairs", () -> new CopperStairsBlock(() -> CUT_COPPER.get().defaultBlockState(), copperProps(0).randomTicks(), 0, false));
+    public static final RegistryObject<Block> EXPOSED_CUT_COPPER_STAIRS = register("exposed_cut_copper_stairs", () -> new CopperStairsBlock(() -> EXPOSED_CUT_COPPER.get().defaultBlockState(), copperProps(1).randomTicks(), 1, false));
+    public static final RegistryObject<Block> WEATHERED_CUT_COPPER_STAIRS = register("weathered_cut_copper_stairs", () -> new CopperStairsBlock(() -> WEATHERED_CUT_COPPER.get().defaultBlockState(), copperProps(2).randomTicks(), 2, false));
+    public static final RegistryObject<Block> OXIDIZED_CUT_COPPER_STAIRS = register("oxidized_cut_copper_stairs", () -> new CopperStairsBlock(() -> OXIDIZED_CUT_COPPER.get().defaultBlockState(), copperProps(3), 3, false));
+    public static final RegistryObject<Block> WAXED_CUT_COPPER_STAIRS = register("waxed_cut_copper_stairs", () -> new CopperStairsBlock(() -> WAXED_CUT_COPPER.get().defaultBlockState(), copperProps(0), 0, true));
+    public static final RegistryObject<Block> WAXED_EXPOSED_CUT_COPPER_STAIRS = register("waxed_exposed_cut_copper_stairs", () -> new CopperStairsBlock(() -> WAXED_EXPOSED_CUT_COPPER.get().defaultBlockState(), copperProps(1), 1, true));
+    public static final RegistryObject<Block> WAXED_WEATHERED_CUT_COPPER_STAIRS = register("waxed_weathered_cut_copper_stairs", () -> new CopperStairsBlock(() -> WAXED_WEATHERED_CUT_COPPER.get().defaultBlockState(), copperProps(2), 2, true));
+    public static final RegistryObject<Block> WAXED_OXIDIZED_CUT_COPPER_STAIRS = register("waxed_oxidized_cut_copper_stairs", () -> new CopperStairsBlock(() -> WAXED_OXIDIZED_CUT_COPPER.get().defaultBlockState(), copperProps(3), 3, true));
 
-    public static final RegistryObject<Block> WAXED_CUT_COPPER = register("waxed_cut_copper", () -> new OxidizableCopperBlock(copperProps(), null, null, () -> CUT_COPPER.get(), true));
-    public static final RegistryObject<Block> WAXED_EXPOSED_CUT_COPPER = register("waxed_exposed_cut_copper", () -> new OxidizableCopperBlock(copperProps(), null, null, () -> EXPOSED_CUT_COPPER.get(), true));
-    public static final RegistryObject<Block> WAXED_WEATHERED_CUT_COPPER = register("waxed_weathered_cut_copper", () -> new OxidizableCopperBlock(copperProps(), null, null, () -> WEATHERED_CUT_COPPER.get(), true));
-    public static final RegistryObject<Block> WAXED_OXIDIZED_CUT_COPPER = register("waxed_oxidized_cut_copper", () -> new OxidizableCopperBlock(copperProps(), null, null, () -> OXIDIZED_CUT_COPPER.get(), true));
-
-    public static final RegistryObject<Block> CUT_COPPER_STAIRS = register("cut_copper_stairs", () -> new StairsBlock(() -> CUT_COPPER.get().defaultBlockState(), copperProps()));
-    public static final RegistryObject<Block> EXPOSED_CUT_COPPER_STAIRS = register("exposed_cut_copper_stairs", () -> new StairsBlock(() -> EXPOSED_CUT_COPPER.get().defaultBlockState(), copperProps()));
-    public static final RegistryObject<Block> WEATHERED_CUT_COPPER_STAIRS = register("weathered_cut_copper_stairs", () -> new StairsBlock(() -> WEATHERED_CUT_COPPER.get().defaultBlockState(), copperProps()));
-    public static final RegistryObject<Block> OXIDIZED_CUT_COPPER_STAIRS = register("oxidized_cut_copper_stairs", () -> new StairsBlock(() -> OXIDIZED_CUT_COPPER.get().defaultBlockState(), copperProps()));
-    public static final RegistryObject<Block> WAXED_CUT_COPPER_STAIRS = register("waxed_cut_copper_stairs", () -> new StairsBlock(() -> WAXED_CUT_COPPER.get().defaultBlockState(), copperProps()));
-    public static final RegistryObject<Block> WAXED_EXPOSED_CUT_COPPER_STAIRS = register("waxed_exposed_cut_copper_stairs", () -> new StairsBlock(() -> WAXED_EXPOSED_CUT_COPPER.get().defaultBlockState(), copperProps()));
-    public static final RegistryObject<Block> WAXED_WEATHERED_CUT_COPPER_STAIRS = register("waxed_weathered_cut_copper_stairs", () -> new StairsBlock(() -> WAXED_WEATHERED_CUT_COPPER.get().defaultBlockState(), copperProps()));
-    public static final RegistryObject<Block> WAXED_OXIDIZED_CUT_COPPER_STAIRS = register("waxed_oxidized_cut_copper_stairs", () -> new StairsBlock(() -> WAXED_OXIDIZED_CUT_COPPER.get().defaultBlockState(), copperProps()));
-
-    public static final RegistryObject<Block> CUT_COPPER_SLAB = register("cut_copper_slab", () -> new SlabBlock(copperProps()));
-    public static final RegistryObject<Block> EXPOSED_CUT_COPPER_SLAB = register("exposed_cut_copper_slab", () -> new SlabBlock(copperProps()));
-    public static final RegistryObject<Block> WEATHERED_CUT_COPPER_SLAB = register("weathered_cut_copper_slab", () -> new SlabBlock(copperProps()));
-    public static final RegistryObject<Block> OXIDIZED_CUT_COPPER_SLAB = register("oxidized_cut_copper_slab", () -> new SlabBlock(copperProps()));
-    public static final RegistryObject<Block> WAXED_CUT_COPPER_SLAB = register("waxed_cut_copper_slab", () -> new SlabBlock(copperProps()));
-    public static final RegistryObject<Block> WAXED_EXPOSED_CUT_COPPER_SLAB = register("waxed_exposed_cut_copper_slab", () -> new SlabBlock(copperProps()));
-    public static final RegistryObject<Block> WAXED_WEATHERED_CUT_COPPER_SLAB = register("waxed_weathered_cut_copper_slab", () -> new SlabBlock(copperProps()));
-    public static final RegistryObject<Block> WAXED_OXIDIZED_CUT_COPPER_SLAB = register("waxed_oxidized_cut_copper_slab", () -> new SlabBlock(copperProps()));
+    public static final RegistryObject<Block> CUT_COPPER_SLAB = register("cut_copper_slab", () -> new CopperSlabBlock(copperProps(0).randomTicks(), 0, false));
+    public static final RegistryObject<Block> EXPOSED_CUT_COPPER_SLAB = register("exposed_cut_copper_slab", () -> new CopperSlabBlock(copperProps(1).randomTicks(), 1, false));
+    public static final RegistryObject<Block> WEATHERED_CUT_COPPER_SLAB = register("weathered_cut_copper_slab", () -> new CopperSlabBlock(copperProps(2).randomTicks(), 2, false));
+    public static final RegistryObject<Block> OXIDIZED_CUT_COPPER_SLAB = register("oxidized_cut_copper_slab", () -> new CopperSlabBlock(copperProps(3), 3, false));
+    public static final RegistryObject<Block> WAXED_CUT_COPPER_SLAB = register("waxed_cut_copper_slab", () -> new CopperSlabBlock(copperProps(0), 0, true));
+    public static final RegistryObject<Block> WAXED_EXPOSED_CUT_COPPER_SLAB = register("waxed_exposed_cut_copper_slab", () -> new CopperSlabBlock(copperProps(1), 1, true));
+    public static final RegistryObject<Block> WAXED_WEATHERED_CUT_COPPER_SLAB = register("waxed_weathered_cut_copper_slab", () -> new CopperSlabBlock(copperProps(2), 2, true));
+    public static final RegistryObject<Block> WAXED_OXIDIZED_CUT_COPPER_SLAB = register("waxed_oxidized_cut_copper_slab", () -> new CopperSlabBlock(copperProps(3), 3, true));
 
     public static final RegistryObject<Block> LIGHTNING_ROD = register("lightning_rod", () -> new LightningRodBlock(copperProps().noOcclusion()));
 
     // === AMETHYST & GEODE ===
-    public static final RegistryObject<Block> AMETHYST_BLOCK = register("amethyst_block", () -> new Block(AbstractBlock.Properties.of(Material.STONE, MaterialColor.COLOR_PURPLE).strength(1.5F).sound(ModSoundTypes.AMETHYST).requiresCorrectToolForDrops()));
-    public static final RegistryObject<Block> BUDDING_AMETHYST = register("budding_amethyst", () -> new BuddingAmethystBlock(AbstractBlock.Properties.of(Material.STONE, MaterialColor.COLOR_PURPLE).randomTicks().strength(1.5F).sound(ModSoundTypes.AMETHYST).requiresCorrectToolForDrops()));
-    public static final RegistryObject<Block> SMALL_AMETHYST_BUD = register("small_amethyst_bud", () -> new AmethystClusterBlock(3, 4, AbstractBlock.Properties.of(Material.STONE).noOcclusion().lightLevel(s -> 1).strength(1.5F).sound(ModSoundTypes.SMALL_AMETHYST_BUD)));
-    public static final RegistryObject<Block> MEDIUM_AMETHYST_BUD = register("medium_amethyst_bud", () -> new AmethystClusterBlock(4, 3, AbstractBlock.Properties.of(Material.STONE).noOcclusion().lightLevel(s -> 2).strength(1.5F).sound(ModSoundTypes.MEDIUM_AMETHYST_BUD)));
-    public static final RegistryObject<Block> LARGE_AMETHYST_BUD = register("large_amethyst_bud", () -> new AmethystClusterBlock(5, 3, AbstractBlock.Properties.of(Material.STONE).noOcclusion().lightLevel(s -> 4).strength(1.5F).sound(ModSoundTypes.LARGE_AMETHYST_BUD)));
-    public static final RegistryObject<Block> AMETHYST_CLUSTER = register("amethyst_cluster", () -> new AmethystClusterBlock(7, 3, AbstractBlock.Properties.of(Material.STONE).noOcclusion().lightLevel(s -> 5).strength(1.5F).sound(ModSoundTypes.AMETHYST_CLUSTER)));
+    public static final RegistryObject<Block> AMETHYST_BLOCK = register("amethyst_block", () -> new AmethystBlock(AbstractBlock.Properties.of(Material.STONE, MaterialColor.COLOR_PURPLE).strength(1.5F).harvestTool(ToolType.PICKAXE).sound(ModSoundTypes.AMETHYST).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> BUDDING_AMETHYST = register("budding_amethyst", () -> new BuddingAmethystBlock(AbstractBlock.Properties.of(Material.STONE, MaterialColor.COLOR_PURPLE).randomTicks().strength(1.5F).harvestTool(ToolType.PICKAXE).sound(ModSoundTypes.AMETHYST).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> SMALL_AMETHYST_BUD = register("small_amethyst_bud", () -> new AmethystClusterBlock(3, 4, AbstractBlock.Properties.of(Material.STONE).noOcclusion().lightLevel(s -> 1).strength(1.5F).harvestTool(ToolType.PICKAXE).sound(ModSoundTypes.SMALL_AMETHYST_BUD)));
+    public static final RegistryObject<Block> MEDIUM_AMETHYST_BUD = register("medium_amethyst_bud", () -> new AmethystClusterBlock(4, 3, AbstractBlock.Properties.of(Material.STONE).noOcclusion().lightLevel(s -> 2).strength(1.5F).harvestTool(ToolType.PICKAXE).sound(ModSoundTypes.MEDIUM_AMETHYST_BUD)));
+    public static final RegistryObject<Block> LARGE_AMETHYST_BUD = register("large_amethyst_bud", () -> new AmethystClusterBlock(5, 3, AbstractBlock.Properties.of(Material.STONE).noOcclusion().lightLevel(s -> 4).strength(1.5F).harvestTool(ToolType.PICKAXE).sound(ModSoundTypes.LARGE_AMETHYST_BUD)));
+    public static final RegistryObject<Block> AMETHYST_CLUSTER = register("amethyst_cluster", () -> new AmethystClusterBlock(7, 3, AbstractBlock.Properties.of(Material.STONE).noOcclusion().lightLevel(s -> 5).strength(1.5F).harvestTool(ToolType.PICKAXE).sound(ModSoundTypes.AMETHYST_CLUSTER)));
     public static final RegistryObject<Block> TINTED_GLASS = register("tinted_glass", () -> new TintedGlassBlock(AbstractBlock.Properties.of(Material.GLASS, MaterialColor.COLOR_GRAY).strength(0.3F).sound(SoundType.GLASS).noOcclusion()));
     public static final RegistryObject<Block> CALCITE = register("calcite", () -> new Block(stoneProps(0.75F, 0.75F).sound(ModSoundTypes.CALCITE)));
     public static final RegistryObject<Block> SMOOTH_BASALT = register("smooth_basalt", () -> new Block(stoneProps(1.25F, 4.2F).sound(SoundType.BASALT)));
@@ -126,19 +130,19 @@ public class ModBlocks {
     public static final RegistryObject<Block> DEEPSLATE_EMERALD_ORE = register("deepslate_emerald_ore", () -> new OreBlock(stoneProps(4.5F, 3.0F).sound(ModSoundTypes.DEEPSLATE).harvestLevel(2)));
 
     // === LUSH & DRIPSTONE CAVES ===
-    public static final RegistryObject<Block> MOSS_BLOCK = register("moss_block", () -> new MossBlock(AbstractBlock.Properties.of(Material.GRASS, MaterialColor.COLOR_GREEN).strength(0.1F).sound(ModSoundTypes.MOSS)));
-    public static final RegistryObject<Block> MOSS_CARPET = register("moss_carpet", () -> new CarpetBlock(DyeColor.GREEN, AbstractBlock.Properties.of(Material.GRASS, MaterialColor.COLOR_GREEN).strength(0.1F).sound(ModSoundTypes.MOSS_CARPET)));
+    public static final RegistryObject<Block> MOSS_BLOCK = register("moss_block", () -> new MossBlock(AbstractBlock.Properties.of(Material.GRASS, MaterialColor.COLOR_GREEN).strength(0.1F).harvestTool(ToolType.HOE).sound(ModSoundTypes.MOSS)));
+    public static final RegistryObject<Block> MOSS_CARPET = register("moss_carpet", () -> new CarpetBlock(DyeColor.GREEN, AbstractBlock.Properties.of(Material.GRASS, MaterialColor.COLOR_GREEN).strength(0.1F).harvestTool(ToolType.HOE).sound(ModSoundTypes.MOSS_CARPET)));
     public static final RegistryObject<Block> AZALEA = register("azalea", () -> new AzaleaBlock(AbstractBlock.Properties.of(Material.PLANT).instabreak().noOcclusion().sound(ModSoundTypes.AZALEA)));
     public static final RegistryObject<Block> FLOWERING_AZALEA = register("flowering_azalea", () -> new AzaleaBlock(AbstractBlock.Properties.of(Material.PLANT).instabreak().noOcclusion().sound(ModSoundTypes.FLOWERING_AZALEA)));
-    public static final RegistryObject<Block> AZALEA_LEAVES = register("azalea_leaves", () -> new LeavesBlock(AbstractBlock.Properties.of(Material.LEAVES).strength(0.2F).randomTicks().sound(ModSoundTypes.AZALEA_LEAVES).noOcclusion()));
-    public static final RegistryObject<Block> FLOWERING_AZALEA_LEAVES = register("flowering_azalea_leaves", () -> new LeavesBlock(AbstractBlock.Properties.of(Material.LEAVES).strength(0.2F).randomTicks().sound(ModSoundTypes.AZALEA_LEAVES).noOcclusion()));
-    public static final RegistryObject<Block> ROOTED_DIRT = register("rooted_dirt", () -> new Block(AbstractBlock.Properties.of(Material.DIRT, MaterialColor.DIRT).strength(0.5F).sound(ModSoundTypes.ROOTED_DIRT)));
-    public static final RegistryObject<Block> HANGING_ROOTS = register("hanging_roots", () -> new BushBlock(AbstractBlock.Properties.of(Material.PLANT).noCollission().instabreak().sound(ModSoundTypes.HANGING_ROOTS)));
-    public static final RegistryObject<Block> SPORE_BLOSSOM = register("spore_blossom", () -> new BushBlock(AbstractBlock.Properties.of(Material.PLANT).noCollission().instabreak().sound(ModSoundTypes.SPORE_BLOSSOM)));
-    public static final RegistryObject<Block> BIG_DRIPLEAF = register("big_dripleaf", () -> new BigDripleafBlock(AbstractBlock.Properties.of(Material.PLANT).strength(0.1F).sound(ModSoundTypes.BIG_DRIPLEAF)));
-    public static final RegistryObject<Block> BIG_DRIPLEAF_STEM = registerBlockOnly("big_dripleaf_stem", () -> new BigDripleafStemBlock(AbstractBlock.Properties.of(Material.PLANT).noCollission().strength(0.1F).sound(ModSoundTypes.BIG_DRIPLEAF)));
+    public static final RegistryObject<Block> AZALEA_LEAVES = register("azalea_leaves", () -> new LeavesBlock(AbstractBlock.Properties.of(Material.LEAVES).strength(0.2F).randomTicks().harvestTool(ToolType.HOE).sound(ModSoundTypes.AZALEA_LEAVES).noOcclusion()));
+    public static final RegistryObject<Block> FLOWERING_AZALEA_LEAVES = register("flowering_azalea_leaves", () -> new LeavesBlock(AbstractBlock.Properties.of(Material.LEAVES).strength(0.2F).randomTicks().harvestTool(ToolType.HOE).sound(ModSoundTypes.AZALEA_LEAVES).noOcclusion()));
+    public static final RegistryObject<Block> ROOTED_DIRT = register("rooted_dirt", () -> new RootedDirtBlock(AbstractBlock.Properties.of(Material.DIRT, MaterialColor.DIRT).strength(0.5F).harvestTool(ToolType.SHOVEL).sound(ModSoundTypes.ROOTED_DIRT)));
+    public static final RegistryObject<Block> HANGING_ROOTS = register("hanging_roots", () -> new HangingRootsBlock(AbstractBlock.Properties.of(Material.REPLACEABLE_PLANT, MaterialColor.DIRT).noCollission().instabreak().sound(ModSoundTypes.HANGING_ROOTS)));
+    public static final RegistryObject<Block> SPORE_BLOSSOM = register("spore_blossom", () -> new SporeBlossomBlock(AbstractBlock.Properties.of(Material.PLANT).noCollission().instabreak().sound(ModSoundTypes.SPORE_BLOSSOM)));
+    public static final RegistryObject<Block> BIG_DRIPLEAF = register("big_dripleaf", () -> new BigDripleafBlock(AbstractBlock.Properties.of(Material.PLANT).strength(0.1F).harvestTool(ToolType.AXE).sound(ModSoundTypes.BIG_DRIPLEAF)));
+    public static final RegistryObject<Block> BIG_DRIPLEAF_STEM = registerBlockOnly("big_dripleaf_stem", () -> new BigDripleafStemBlock(AbstractBlock.Properties.of(Material.PLANT).noCollission().strength(0.1F).harvestTool(ToolType.AXE).sound(ModSoundTypes.BIG_DRIPLEAF)));
     public static final RegistryObject<Block> SMALL_DRIPLEAF = registerWithItem("small_dripleaf", () -> new SmallDripleafBlock(AbstractBlock.Properties.of(Material.PLANT).noCollission().instabreak().sound(ModSoundTypes.SMALL_DRIPLEAF)), b -> new net.minecraft.item.TallBlockItem(b, new Item.Properties().tab(CavesAndCliffsMod.TAB)));
-    public static final RegistryObject<Block> GLOW_LICHEN = register("glow_lichen", () -> new GlowLichenBlock(AbstractBlock.Properties.of(Material.REPLACEABLE_PLANT).noCollission().strength(0.2F).lightLevel(GlowLichenBlock::lightLevel).sound(ModSoundTypes.GLOW_LICHEN)));
+    public static final RegistryObject<Block> GLOW_LICHEN = register("glow_lichen", () -> new GlowLichenBlock(AbstractBlock.Properties.of(Material.REPLACEABLE_PLANT).noCollission().strength(0.2F).lightLevel(GlowLichenBlock::lightLevel).harvestTool(ToolType.AXE).sound(ModSoundTypes.GLOW_LICHEN)));
     public static final RegistryObject<Block> CAVE_VINES = registerBlockOnly("cave_vines", () -> new CaveVinesBlock(AbstractBlock.Properties.of(Material.PLANT).randomTicks().noCollission().lightLevel(CaveVines::light).instabreak().sound(ModSoundTypes.CAVE_VINES)));
     public static final RegistryObject<Block> CAVE_VINES_PLANT = registerBlockOnly("cave_vines_plant", () -> new CaveVinesPlantBlock(AbstractBlock.Properties.of(Material.PLANT).noCollission().lightLevel(CaveVines::light).instabreak().sound(ModSoundTypes.CAVE_VINES)));
     public static final RegistryObject<Block> POTTED_AZALEA = registerBlockOnly("potted_azalea_bush", () -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT.delegate.get(), AZALEA, AbstractBlock.Properties.of(Material.DECORATION).instabreak().noOcclusion()));

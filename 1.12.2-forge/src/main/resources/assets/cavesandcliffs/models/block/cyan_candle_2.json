@@ -1,0 +1,7 @@
+{
+  "parent": "cavesandcliffs:block/template_two_candles",
+  "textures": {
+    "all": "cavesandcliffs:block/cyan_candle",
+    "particle": "cavesandcliffs:block/cyan_candle"
+  }
+}

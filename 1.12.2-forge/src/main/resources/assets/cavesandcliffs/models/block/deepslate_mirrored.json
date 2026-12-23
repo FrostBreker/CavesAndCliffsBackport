@@ -1,0 +1,7 @@
+{
+  "parent": "cavesandcliffs:block/cube_column_mirrored",
+  "textures": {
+    "end": "cavesandcliffs:block/deepslate_top",
+    "side": "cavesandcliffs:block/deepslate"
+  }
+}

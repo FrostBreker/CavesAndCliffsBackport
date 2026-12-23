@@ -8,9 +8,15 @@
     "S": {
       "item": "minecraft:string"
     },
-    "B": {
-      "item": "minecraft:slime_ball"
-    }
+    "B": [
+      {
+        "item": "minecraft:slime_ball"
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "honeycomb"
+      }
+    ]
   },
   "result": {
     "item": "cavesandcliffs:candle"

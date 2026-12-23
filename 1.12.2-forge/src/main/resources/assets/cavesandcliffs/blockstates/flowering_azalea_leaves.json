@@ -1,15 +1,6 @@
 {
   "variants": {
-    "check_decay=false,decayable=false": {
-      "model": "cavesandcliffs:flowering_azalea_leaves"
-    },
-    "check_decay=false,decayable=true": {
-      "model": "cavesandcliffs:flowering_azalea_leaves"
-    },
-    "check_decay=true,decayable=false": {
-      "model": "cavesandcliffs:flowering_azalea_leaves"
-    },
-    "check_decay=true,decayable=true": {
+    "normal": {
       "model": "cavesandcliffs:flowering_azalea_leaves"
     }
   }

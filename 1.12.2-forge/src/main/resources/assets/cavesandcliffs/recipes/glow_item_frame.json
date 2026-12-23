@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:item_frame"
+    },
+    {
+      "item": "cavesandcliffs:glow_ink_sac"
+    }
+  ],
+  "result": {
+    "item": "cavesandcliffs:glow_item_frame"
+  }
+}

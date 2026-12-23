@@ -1,6 +1,6 @@
 {
   "textures": {
-    "t": "cavesandcliffs:block/lightning_rod",
+    "texture": "cavesandcliffs:block/lightning_rod",
     "particle": "cavesandcliffs:block/lightning_rod"
   },
   "elements": [
@@ -17,22 +17,22 @@
       ],
       "faces": {
         "north": {
-          "texture": "#t"
+          "texture": "#texture"
         },
         "south": {
-          "texture": "#t"
+          "texture": "#texture"
         },
         "east": {
-          "texture": "#t"
+          "texture": "#texture"
         },
         "west": {
-          "texture": "#t"
+          "texture": "#texture"
         },
         "up": {
-          "texture": "#t"
+          "texture": "#texture"
         },
         "down": {
-          "texture": "#t"
+          "texture": "#texture"
         }
       }
     },
@@ -49,22 +49,22 @@
       ],
       "faces": {
         "north": {
-          "texture": "#t"
+          "texture": "#texture"
         },
         "south": {
-          "texture": "#t"
+          "texture": "#texture"
         },
         "east": {
-          "texture": "#t"
+          "texture": "#texture"
         },
         "west": {
-          "texture": "#t"
+          "texture": "#texture"
         },
         "up": {
-          "texture": "#t"
+          "texture": "#texture"
         },
         "down": {
-          "texture": "#t"
+          "texture": "#texture"
         }
       }
     }

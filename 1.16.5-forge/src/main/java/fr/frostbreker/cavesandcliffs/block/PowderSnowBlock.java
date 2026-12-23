@@ -1,18 +1,19 @@
 package fr.frostbreker.cavesandcliffs.block;
 
 import fr.frostbreker.cavesandcliffs.event.FreezeEvents;
+import fr.frostbreker.cavesandcliffs.init.ModParticles;
 import fr.frostbreker.cavesandcliffs.init.ModSounds;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.MobEntity;
 import net.minecraft.entity.item.FallingBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.EquipmentSlotType;
 import net.minecraft.item.Items;
-import net.minecraft.particles.BlockParticleData;
-import net.minecraft.particles.ParticleTypes;
+import net.minecraft.pathfinding.PathNodeType;
 import net.minecraft.pathfinding.PathType;
 import net.minecraft.util.Direction;
 import net.minecraft.util.math.BlockPos;
@@ -24,6 +25,8 @@ import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.IBlockReader;
 import net.minecraft.world.World;
+
+import javax.annotation.Nullable;
 
 /** Vanilla 1.17 powder snow: entities sink in and freeze; leather boots let living entities walk on it. */
 public class PowderSnowBlock extends Block {
@@ -50,7 +53,7 @@ public class PowderSnowBlock extends Block {
             if (world.isClientSide) {
                 boolean moved = entity.xOld != entity.getX() || entity.zOld != entity.getZ();
                 if (moved && world.random.nextBoolean()) {
-                    world.addParticle(new BlockParticleData(ParticleTypes.BLOCK, state), entity.getX(), pos.getY() + 1, entity.getZ(),
+                    world.addParticle(ModParticles.SNOWFLAKE.get(), entity.getX(), pos.getY() + 1, entity.getZ(),
                             (world.random.nextFloat() * 2.0F - 1.0F) * 0.083333336F, 0.05F, (world.random.nextFloat() * 2.0F - 1.0F) * 0.083333336F);
                 }
             }
@@ -103,5 +106,12 @@ public class PowderSnowBlock extends Block {
     @Override
     public boolean isPathfindable(BlockState state, IBlockReader world, BlockPos pos, PathType type) {
         return true;
+    }
+
+    /** Mobs do not walk into powder snow. */
+    @Nullable
+    @Override
+    public PathNodeType getAiPathNodeType(BlockState state, IBlockReader world, BlockPos pos, @Nullable MobEntity entity) {
+        return PathNodeType.DAMAGE_OTHER;
     }
 }

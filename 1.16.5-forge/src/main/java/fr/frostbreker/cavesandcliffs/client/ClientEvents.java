@@ -1,5 +1,9 @@
 package fr.frostbreker.cavesandcliffs.client;
 
+import fr.frostbreker.cavesandcliffs.client.particle.CaveParticles;
+import fr.frostbreker.cavesandcliffs.client.particle.GlowParticle;
+import net.minecraftforge.event.world.WorldEvent;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import fr.frostbreker.cavesandcliffs.CavesAndCliffsMod;
 import fr.frostbreker.cavesandcliffs.init.ModBlocks;
@@ -17,6 +21,7 @@ import fr.frostbreker.cavesandcliffs.item.BundleItem;
 import net.minecraft.block.Block;
 import net.minecraft.client.particle.FlameParticle;
 import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.ParticleManager;
 import net.minecraft.item.ItemModelsProperties;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraftforge.client.event.ModelRegistryEvent;
@@ -24,6 +29,7 @@ import net.minecraftforge.client.event.ParticleFactoryRegisterEvent;
 import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.fml.RegistryObject;
 import net.minecraftforge.client.event.FOVUpdateEvent;
+import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -91,18 +97,66 @@ public class ClientEvents {
         ModelLoader.addSpecialModel(GlowItemFrameRenderer.MAP_FRAME_MODEL);
     }
 
-    /** 1.17 {@code small_flame}: the flame particle at half size. */
     public static void registerParticles(ParticleFactoryRegisterEvent event) {
-        Minecraft.getInstance().particleEngine.register(ModParticles.SMALL_FLAME.get(), sprites -> {
+        ParticleManager engine = Minecraft.getInstance().particleEngine;
+        // 1.17 small_flame: the flame particle at half size.
+        engine.register(ModParticles.SMALL_FLAME.get(), sprites -> {
             FlameParticle.Factory flame = new FlameParticle.Factory(sprites);
             return (type, world, x, y, z, dx, dy, dz) -> {
                 Particle particle = flame.createParticle(type, world, x, y, z, dx, dy, dz);
                 return particle == null ? null : particle.scale(0.5F);
             };
         });
+        engine.register(ModParticles.GLOW.get(), GlowParticle::glowSquid);
+        engine.register(ModParticles.WAX_ON.get(), sprites -> GlowParticle.wax(sprites, 0.91F, 0.55F, 0.08F));
+        engine.register(ModParticles.WAX_OFF.get(), sprites -> GlowParticle.wax(sprites, 1.0F, 0.9F, 1.0F));
+        engine.register(ModParticles.SCRAPE.get(), GlowParticle::scrape);
+        engine.register(ModParticles.ELECTRIC_SPARK.get(), GlowParticle::electricSpark);
+        engine.register(ModParticles.GLOW_SQUID_INK.get(), CaveParticles::glowInk);
+        engine.register(ModParticles.SNOWFLAKE.get(), CaveParticles::snowflake);
+        engine.register(ModParticles.SPORE_BLOSSOM_AIR.get(), CaveParticles::airSpore);
+        engine.register(ModParticles.FALLING_SPORE_BLOSSOM.get(), CaveParticles::fallingSpore);
+        engine.register(ModParticles.DRIPPING_DRIPSTONE_WATER.get(), sprites -> CaveParticles.dripping(sprites, false));
+        engine.register(ModParticles.DRIPPING_DRIPSTONE_LAVA.get(), sprites -> CaveParticles.dripping(sprites, true));
+        engine.register(ModParticles.FALLING_DRIPSTONE_WATER.get(), sprites -> CaveParticles.falling(sprites, false));
+        engine.register(ModParticles.FALLING_DRIPSTONE_LAVA.get(), sprites -> CaveParticles.falling(sprites, true));
+    }
+
+    @SubscribeEvent
+    public static void onWorldUnload(WorldEvent.Unload event) {
+        if (event.getWorld().isClientSide()) {
+            CaveParticles.resetCounters();
+        }
     }
 
     private static final ResourceLocation POWDER_SNOW_OUTLINE = new ResourceLocation(CavesAndCliffsMod.MOD_ID, "textures/misc/powder_snow_outline.png");
+
+    private static boolean isInPowderSnow(EntityViewRenderEvent event) {
+        return event.getInfo().getEntity().level.getBlockState(event.getInfo().getBlockPosition()).getBlock() == ModBlocks.POWDER_SNOW.get();
+    }
+
+    /** Inside powder snow everything is white. */
+    @SubscribeEvent
+    public static void onFogColors(EntityViewRenderEvent.FogColors event) {
+        if (isInPowderSnow(event)) {
+            event.setRed(0.623F);
+            event.setGreen(0.734F);
+            event.setBlue(0.785F);
+        }
+    }
+
+    /** Vanilla: a player sees 2 blocks far in powder snow, a spectator half of the render distance. */
+    @SubscribeEvent
+    public static void onFogDensity(EntityViewRenderEvent.FogDensity event) {
+        if (isInPowderSnow(event)) {
+            boolean spectator = event.getInfo().getEntity().isSpectator();
+            RenderSystem.fogMode(GlStateManager.FogMode.LINEAR);
+            RenderSystem.fogStart(spectator ? -8.0F : 0.0F);
+            RenderSystem.fogEnd(spectator ? Minecraft.getInstance().options.renderDistance * 8.0F : 2.0F);
+            event.setDensity(1.0F);
+            event.setCanceled(true);
+        }
+    }
 
     /** Vanilla 1.17 freezing overlay, drawn with the frozen fraction as opacity. */
     @SubscribeEvent

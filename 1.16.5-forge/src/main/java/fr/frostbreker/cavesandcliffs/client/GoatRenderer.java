@@ -10,7 +10,7 @@ public class GoatRenderer extends MobRenderer<GoatEntity, GoatModel> {
     private static final ResourceLocation TEX = new ResourceLocation(CavesAndCliffsMod.MOD_ID, "textures/entity/goat/goat.png");
 
     public GoatRenderer(EntityRendererManager mgr) {
-        super(mgr, new GoatModel(), 0.6F);
+        super(mgr, new GoatModel(), 0.7F);
     }
 
     @Override

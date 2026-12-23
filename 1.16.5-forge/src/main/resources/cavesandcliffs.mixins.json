@@ -5,10 +5,34 @@
   "compatibilityLevel": "JAVA_8",
   "refmap": "cavesandcliffs.refmap.json",
   "mixins": [
+    "AdvancementManagerMixin",
+    "BiomeContainerAccessor",
+    "BiomeManagerMixin",
+    "BushBlockMixin",
+    "ChunkGeneratorMixin",
+    "ContainerMixin",
+    "DispenserBlockAccessor",
+    "FallingBlockEntityAccessor",
+    "FallingBlockEntityMixin",
+    "FireBlockInvoker",
+    "FoxEatBerriesGoalMixin",
+    "FoxEntityMixin",
+    "LightningBoltEntityMixin",
+    "LivingEntityInvoker",
+    "MerchantResultSlotMixin",
+    "MonsterEntityMixin",
+    "ProtectionEnchantmentMixin",
+    "ServerWorldLocateMixin",
     "ServerWorldMixin",
-    "ContainerMixin"
+    "ShulkerEntityMixin",
+    "SignTileEntityMixin",
+    "SquidEntityMixin",
+    "StalagmiteFallMixin",
+    "TridentEntityAccessor"
   ],
-  "client": [],
+  "client": [
+    "SignTileEntityRendererMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

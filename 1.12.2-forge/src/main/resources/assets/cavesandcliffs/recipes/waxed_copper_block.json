@@ -4,9 +4,15 @@
     {
       "item": "cavesandcliffs:copper_block"
     },
-    {
-      "item": "minecraft:slime_ball"
-    }
+    [
+      {
+        "item": "minecraft:slime_ball"
+      },
+      {
+        "type": "forge:ore_dict",
+        "ore": "honeycomb"
+      }
+    ]
   ],
   "result": {
     "item": "cavesandcliffs:waxed_copper_block"
