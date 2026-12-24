@@ -99,12 +99,14 @@ public final class CaveBiomes {
         int quartZ = chunk.getPos().getMinBlockZ() >> 2;
         for (int x = 0; x < 4; x++) {
             for (int z = 0; z < 4; z++) {
-                float depth = biomes[z << 2 | x].getDepth();
+                // The top of the world: another mod may have filled the bottom with its own cave biome.
+                float depth = biomes[(biomes.length >> 4) - 1 << 4 | z << 2 | x].getDepth();
                 int top = depth <= -0.9F ? MAX_QUART_Y_OCEAN : depth <= -0.4F ? MAX_QUART_Y - 3 : MAX_QUART_Y;
                 for (int y = MIN_QUART_Y; y < top; y++) {
-                    Kind kind = at(seed, quartX + x, y, quartZ + z);
+                    int cell = y << 4 | z << 2 | x;
+                    Kind kind = biomes[cell].getDepth() == CAVE_DEPTH ? Kind.NONE : at(seed, quartX + x, y, quartZ + z);
                     if (kind != Kind.NONE) {
-                        biomes[y << 4 | z << 2 | x] = kind == Kind.LUSH ? lush : dripstone;
+                        biomes[cell] = kind == Kind.LUSH ? lush : dripstone;
                     }
                 }
             }
