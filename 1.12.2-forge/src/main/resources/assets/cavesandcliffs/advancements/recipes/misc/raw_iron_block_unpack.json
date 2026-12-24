@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "rewards": {
+    "recipes": [
+      "cavesandcliffs:raw_iron_block_unpack"
+    ]
+  },
+  "criteria": {
+    "has_raw_iron_block": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "cavesandcliffs:raw_iron_block"
+          }
+        ]
+      }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "cavesandcliffs:raw_iron_block_unpack"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_raw_iron_block",
+      "has_the_recipe"
+    ]
+  ]
+}

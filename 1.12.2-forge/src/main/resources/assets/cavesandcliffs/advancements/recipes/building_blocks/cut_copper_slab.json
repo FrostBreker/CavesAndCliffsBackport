@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "rewards": {
+    "recipes": [
+      "cavesandcliffs:cut_copper_slab"
+    ]
+  },
+  "criteria": {
+    "has_cut_copper": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "cavesandcliffs:cut_copper"
+          }
+        ]
+      }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "cavesandcliffs:cut_copper_slab"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_cut_copper",
+      "has_the_recipe"
+    ]
+  ]
+}

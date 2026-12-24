@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "rewards": {
+    "recipes": [
+      "cavesandcliffs:dripstone_block"
+    ]
+  },
+  "criteria": {
+    "has_pointed_dripstone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "cavesandcliffs:pointed_dripstone"
+          }
+        ]
+      }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "cavesandcliffs:dripstone_block"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_pointed_dripstone",
+      "has_the_recipe"
+    ]
+  ]
+}
