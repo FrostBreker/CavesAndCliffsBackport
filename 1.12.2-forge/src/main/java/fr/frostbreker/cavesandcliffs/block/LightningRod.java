@@ -106,6 +106,12 @@ public class LightningRod extends ShapedBlock {
         }
     }
 
+    /** Ages only with another backport that has the older rods. */
+    @Override
+    public void randomTick(World world, BlockPos pos, IBlockState state, Random random) {
+        Copper.randomTick(world, pos, state, random);
+    }
+
     @Override
     public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
         if (!world.isRemote && state.getValue(POWERED) && !world.isUpdateScheduled(pos, this)) {

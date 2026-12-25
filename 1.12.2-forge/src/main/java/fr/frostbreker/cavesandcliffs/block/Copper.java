@@ -143,7 +143,8 @@ public final class Copper {
     public static void cleanByLightning(World world, BlockPos hit) {
         IBlockState state = world.getBlockState(hit);
         BlockPos copper = hit;
-        if (state.getBlock() instanceof LightningRod) {
+        // Other backports have rods of other ages.
+        if (state.getBlock().getRegistryName().getPath().endsWith("lightning_rod") && state.getPropertyKeys().contains(LightningRod.FACING)) {
             copper = hit.offset(state.getValue(LightningRod.FACING).getOpposite());
             state = world.getBlockState(copper);
         }
