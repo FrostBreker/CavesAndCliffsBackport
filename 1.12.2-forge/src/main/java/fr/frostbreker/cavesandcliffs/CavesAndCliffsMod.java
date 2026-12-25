@@ -31,7 +31,7 @@ import net.minecraftforge.oredict.OreDictionary;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@Mod(modid = CavesAndCliffsMod.MOD_ID, name = "CavesAndCliffsBackport", version = "1.0.3-1.12.2", dependencies = "required-after:frostbackport@[1.0.1,)")
+@Mod(modid = CavesAndCliffsMod.MOD_ID, name = "CavesAndCliffsBackport", version = "1.1.0-1.12.2", dependencies = "required-after:frostbackport@[1.0.2,)")
 @Mod.EventBusSubscriber
 public class CavesAndCliffsMod {
     public static final String MOD_ID = "cavesandcliffs";
