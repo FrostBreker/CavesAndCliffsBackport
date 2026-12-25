@@ -254,5 +254,10 @@
   "death.attack.fallingStalactite": "%1$s was skewered by a falling stalactite",
   "death.attack.fallingStalactite.player": "%1$s was skewered by a falling stalactite whilst fighting %2$s",
   "death.attack.stalagmite": "%1$s was impaled on a stalagmite",
-  "death.attack.stalagmite.player": "%1$s was impaled on a stalagmite whilst fighting %2$s"
+  "death.attack.stalagmite.player": "%1$s was impaled on a stalagmite whilst fighting %2$s",
+  "gamerule.freezeDamage": "Deal freeze damage",
+  "gamerule.playersSleepingPercentage": "Sleep percentage",
+  "gamerule.playersSleepingPercentage.description": "The percentage of players who must be sleeping to skip the night.",
+  "sleep.players_sleeping": "%s/%s players sleeping",
+  "sleep.skipping_night": "Sleeping through this night"
 }

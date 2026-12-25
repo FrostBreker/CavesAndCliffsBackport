@@ -6,6 +6,7 @@ import fr.frostbreker.cavesandcliffs.init.ModBlocks;
 import fr.frostbreker.cavesandcliffs.init.ModItems;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityList;
 import net.minecraft.entity.boss.EntityDragon;
 import net.minecraft.entity.item.EntityBoat;
 import net.minecraft.entity.monster.EntityGhast;
@@ -32,6 +33,9 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 @Mod.EventBusSubscriber(modid = CavesAndCliffsMod.MOD_ID)
 public final class AdvancementEvents {
     private static final String FALL_START = CavesAndCliffsMod.MOD_ID + "_fall";
+    private static final String RIDE_X = CavesAndCliffsMod.MOD_ID + "_lava_ride_x";
+    private static final String RIDE_Z = CavesAndCliffsMod.MOD_ID + "_lava_ride_z";
+    private static final ResourceLocation STRIDER = new ResourceLocation("netherite", "strider");
     private static final String TRADES = CavesAndCliffsMod.MOD_ID + "_trades";
 
     private AdvancementEvents() {
@@ -67,8 +71,29 @@ public final class AdvancementEvents {
                 grant(player, "husbandry/ride_a_boat_with_a_goat");
             }
         }
+        rideInLava(player);
         fall(player);
         trade(player);
+    }
+
+    /** 50 blocks on a strider of the Nether mod, on lava, in the overworld. */
+    private static void rideInLava(EntityPlayerMP player) {
+        NBTTagCompound data = player.getEntityData();
+        Entity vehicle = player.getRidingEntity();
+        if (vehicle == null || player.dimension != 0 || !vehicle.isInLava() || !STRIDER.equals(EntityList.getKey(vehicle))) {
+            data.removeTag(RIDE_X);
+            return;
+        }
+        if (!data.hasKey(RIDE_X)) {
+            data.setDouble(RIDE_X, player.posX);
+            data.setDouble(RIDE_Z, player.posZ);
+            return;
+        }
+        double dx = player.posX - data.getDouble(RIDE_X);
+        double dz = player.posZ - data.getDouble(RIDE_Z);
+        if (dx * dx + dz * dz >= 2500.0D) {
+            grant(player, "nether/ride_strider_in_overworld_lava");
+        }
     }
 
     private static void lookThroughSpyglass(EntityPlayerMP player) {

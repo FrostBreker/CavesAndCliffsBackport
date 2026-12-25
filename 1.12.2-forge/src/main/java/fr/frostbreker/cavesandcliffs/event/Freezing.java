@@ -99,7 +99,8 @@ public final class Freezing {
         if (frozen != 0 || before != 0) {
             updateSlowness(entity, frozen);
         }
-        if (entity.ticksExisted % 40 == 0 && frozen >= TICKS_TO_FREEZE && canFreeze(entity)) {
+        if (entity.ticksExisted % 40 == 0 && frozen >= TICKS_TO_FREEZE && canFreeze(entity)
+                && (!(entity instanceof EntityPlayer) || WorldRules.freezingHurts(entity.world))) {
             entity.attackEntityFrom(FREEZE, entity instanceof EntityBlaze || entity instanceof EntityMagmaCube ? 5.0F : 1.0F);
         }
         if (entity instanceof EntitySkeleton) {

@@ -94,7 +94,8 @@ public final class FreezeEvents {
 
         if (!entity.level.isClientSide) {
             updateSlowness(entity, frozen);
-            if (entity.tickCount % 40 == 0 && frozen >= TICKS_TO_FREEZE && canFreeze(entity)) {
+            if (entity.tickCount % 40 == 0 && frozen >= TICKS_TO_FREEZE && canFreeze(entity)
+                    && (!(entity instanceof PlayerEntity) || entity.level.getGameRules().getBoolean(WorldRules.FREEZE_DAMAGE))) {
                 entity.hurt(FREEZE, freezeHurtsExtra(entity.getType()) ? 5.0F : 1.0F);
             }
             if (entity.getType() == EntityType.SKELETON && entity instanceof AbstractSkeletonEntity) {
